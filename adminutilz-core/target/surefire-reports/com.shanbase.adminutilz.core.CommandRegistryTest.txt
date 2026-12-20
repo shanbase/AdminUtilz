@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.shanbase.adminutilz.core.CommandRegistryTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.417 s -- in com.shanbase.adminutilz.core.CommandRegistryTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.564 s -- in com.shanbase.adminutilz.core.CommandRegistryTest
