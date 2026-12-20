@@ -1,0 +1,34 @@
+announcements:
+  enabled: true
+  mute-on-mention: false
+hooks:
+  discord-webhooks:
+    enabled: false
+    url: ""
+item-clearer:
+  enabled: false
+  interval-ticks: 200
+  radius: 8
+  excluded-worlds: []
+redstone-limiter:
+  enabled: false
+  cooldown-ms: 100
+  cancel-excess: true
+smart-chat-monitor:
+  enabled: false
+  smart-mentions:
+    enabled: true
+    threshold: 3
+  automute:
+    enabled: true
+    minutes: 10
+  mention-patterns: ["@everyone", "@here"]
+command-watch:
+  enabled: false
+  commands: [op, deop, ban, tempban, pardon, stop, rl, reload]
+  rate-limit-ms: 500
+rule-book:
+  enabled: false
+  title: "Server Rules"
+  author: "AdminUtilz"
+  pages: ["1. Be respectful.", "2. No cheating.", "3. Follow staff instructions."]

@@ -1,0 +1,16 @@
+vpn-check:
+  enabled: false
+  endpoint: ""
+  api-key: ""
+  action: flag
+  fail-policy: open
+geoip:
+  enabled: false
+  country-whitelist: []
+  country-blacklist: []
+alt-limit:
+  enabled: true
+  max-per-ip: 3
+  max-per-subnet: 5
+cache:
+  ttl-seconds: 3600

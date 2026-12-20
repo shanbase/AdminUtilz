@@ -1,0 +1,14 @@
+mode: always
+player-head: true
+holograms: true
+protection-seconds: 300
+despawn-seconds: 3600
+xp-kept-percent: 100
+item-loss:
+  enabled: false
+  percent: 0
+death-compass:
+  enabled: true
+anti-theft: true
+restore:
+  enabled: true

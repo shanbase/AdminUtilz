@@ -1,0 +1,65 @@
+storage:
+  type: yaml
+  yaml:
+    split-by-player: false
+    autosave-seconds: 60
+  sqlite:
+    file: data/adminutilz.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: adminutilz
+    username: root
+    password: ""
+    table-prefix: au_
+    ssl: false
+    pool-size: 5
+  mariadb:
+    host: localhost
+    port: 3306
+    database: adminutilz
+    username: root
+    password: ""
+    table-prefix: au_
+    ssl: false
+    pool-size: 5
+  postgresql:
+    host: localhost
+    port: 5432
+    database: adminutilz
+    username: postgres
+    password: ""
+    schema: public
+    ssl: false
+    pool-size: 5
+
+async:
+  threads: 4
+
+modules:
+  staff-account:
+    enabled: true
+  staff-suite:
+    enabled: false
+  security:
+    enabled: true
+  panic:
+    enabled: false
+  combat:
+    enabled: false
+  graves:
+    enabled: false
+  utilities:
+    enabled: true
+
+integrations:
+  packetevents:
+    enabled: false
+  placeholderapi:
+    enabled: false
+  luckperms:
+    enabled: false
+  vault:
+    enabled: false
+  worldguard:
+    enabled: false

@@ -1,0 +1,17 @@
+vanish:
+  enabled: true
+  default-mode: invisible
+freeze:
+  enabled: true
+silent-containers:
+  enabled: true
+  sounds: [BLOCK_CHEST_OPEN, BLOCK_CHEST_CLOSE, BLOCK_BARREL_OPEN, BLOCK_BARREL_CLOSE]
+stealth-pickup:
+  enabled: true
+vanish-safety:
+  always-fly: true
+  ignore-mobs: true
+  no-advancements: true
+  no-pressure-plates: true
+persistent-states:
+  enabled: true

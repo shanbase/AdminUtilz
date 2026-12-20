@@ -1,0 +1,11 @@
+defaults:
+  block-joins: true
+  block-chat: true
+  block-commands: true
+  block-interactions: true
+  title: "<red>LOCKDOWN"
+  subtitle: "<gray>Server is in panic mode"
+  broadcast: "<red><bold>LOCKDOWN</bold> <gray>The server is now in panic mode."
+  kick-message: "<red>Server is in lockdown."
+  kick-players: false
+  commands: []

@@ -1,0 +1,23 @@
+separate-inventory:
+  enabled: true
+separate-economy:
+  enabled: false
+  staff-balance: 0.0
+separate-ranks:
+  enabled: false
+  staff-group: staff
+  staff-weight:
+    enabled: false
+staff-godmode:
+  enabled: true
+teleport-ghosting:
+  enabled: false
+hidden-coordinates:
+  enabled: false
+persistent-sessions:
+  enabled: true
+staff-only-commands:
+  enabled: false
+  commands: [ban, tempban, tp, tphere, gamemode]
+reminders:
+  interval-ticks: 40

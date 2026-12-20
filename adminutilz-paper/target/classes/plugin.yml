@@ -1,0 +1,48 @@
+name: AdminUtilz
+version: ${project.version}
+main: com.shanbase.adminutilz.paper.AdminUtilzPlugin
+api-version: '1.21'
+author: shanbase
+description: Modular admin utility suite
+softdepend: [packetevents, LuckPerms, Vault, PlaceholderAPI, WorldGuard]
+permissions:
+  adminutilz.admin:
+    description: Full admin access
+    default: op
+    children:
+      adminutilz.command: true
+      adminutilz.gui: true
+      adminutilz.notify: true
+  adminutilz.command:
+    description: Use AdminUtilz commands
+    default: op
+  adminutilz.gui:
+    description: Use AdminUtilz GUIs
+    default: op
+  adminutilz.notify:
+    description: Receive AdminUtilz notifications
+    default: op
+  adminutilz.book:
+    description: Manage rule book
+    default: op
+  adminutilz.exempt:
+    description: Manage staff command exemptions
+    default: op
+  adminutilz.staffaccount:
+    description: Toggle staff account mode
+    default: op
+  adminutilz.back:
+    description: Use /au back
+    default: op
+  adminutilz.staffgui:
+    description: Open staff GUI
+    default: op
+  adminutilz.randomplayer:
+    description: Spectate random players
+    default: op
+  adminutilz.panic.bypass:
+    description: Bypass panic lockdown
+    default: op
+  adminutilz.combatlog.bypass:
+    description: Bypass combat logging penalties
+    default: op

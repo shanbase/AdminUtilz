@@ -1,0 +1,4 @@
+com\shanbase\adminutilz\core\storage\JdbcStorageProviderTest.class
+com\shanbase\adminutilz\core\CommandRegistryTest$1.class
+com\shanbase\adminutilz\core\CommandRegistryTest.class
+com\shanbase\adminutilz\core\storage\YamlStorageProviderTest.class

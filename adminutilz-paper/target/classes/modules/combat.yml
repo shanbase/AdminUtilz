@@ -1,0 +1,31 @@
+combat-tag:
+  duration-seconds: 15
+  tag-on-damage: true
+  countdown-actionbar: true
+  block-enderpearls: true
+  block-chorusfruit: true
+  block-commands: true
+  block-flight: true
+  block-elytra: true
+  block-inventory: true
+  block-worldchange: true
+  block-teleports: true
+  command-whitelist: [msg, r, reply]
+anti-sustain:
+  golden-apples: true
+  totems: true
+  only-in-combat: true
+  health-obfuscation: false
+grace-period:
+  enabled: true
+  duration-seconds: 600
+safe-zones:
+  enabled: false
+post-combat-cooldown:
+  enabled: false
+  seconds: 10
+combat-logger:
+  store-items: true
+  npc:
+    enabled: true
+    despawn-seconds: 600
