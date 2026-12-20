@@ -23,6 +23,7 @@ public class AdminUtilzPlugin extends JavaPlugin {
     private AdminUtilzCore core;
     private GuiEngine gui;
     private SpectateManager spectate;
+    private UpdateChecker updateChecker;
 
     @Override
     public void onEnable() {
@@ -52,6 +53,8 @@ public class AdminUtilzPlugin extends JavaPlugin {
                         com.shanbase.adminutilz.paper.gui.GravesGui.open(gui, viewer, 0));
         spectate = new SpectateManager(this, core);
         AdminuCommands.register(this);
+        updateChecker = new UpdateChecker(this);
+        updateChecker.start();
         getLogger().info("AdminUtilz enabled.");
     }
 
@@ -114,6 +117,10 @@ public class AdminUtilzPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (updateChecker != null) {
+            updateChecker.shutdown();
+            updateChecker = null;
+        }
         if (spectate != null) {
             spectate.shutdown();
             spectate = null;

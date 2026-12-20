@@ -7,6 +7,7 @@ com\shanbase\adminutilz\core\AsyncExecutorImpl$BoundedAsyncExecutor.class
 com\shanbase\adminutilz\core\AsyncExecutorImpl.class
 com\shanbase\adminutilz\core\storage\StorageFactory.class
 com\shanbase\adminutilz\core\AsyncExecutorImpl$BoundedAsyncExecutor$1.class
+com\shanbase\adminutilz\core\Markdown.class
 com\shanbase\adminutilz\core\storage\JdbcStorageProvider$3.class
 com\shanbase\adminutilz\core\ModuleRegistryImpl.class
 com\shanbase\adminutilz\core\storage\JdbcStorageProvider$4.class

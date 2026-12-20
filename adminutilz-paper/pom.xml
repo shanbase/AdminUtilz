@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.shanbase</groupId>
         <artifactId>adminutilz-parent</artifactId>
-        <version>1.0.1</version>
+        <version>1.1.0</version>
     </parent>
     <artifactId>adminutilz-paper</artifactId>
     <name>AdminUtilz Paper</name>
@@ -15,22 +15,22 @@
         <dependency>
             <groupId>com.shanbase</groupId>
             <artifactId>adminutilz-api</artifactId>
-            <version>1.0.1</version>
+            <version>1.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.shanbase</groupId>
             <artifactId>adminutilz-core</artifactId>
-            <version>1.0.1</version>
+            <version>1.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.shanbase</groupId>
             <artifactId>adminutilz-modules</artifactId>
-            <version>1.0.1</version>
+            <version>1.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.shanbase</groupId>
             <artifactId>adminutilz-packetevents</artifactId>
-            <version>1.0.1</version>
+            <version>1.1.0</version>
         </dependency>
         <dependency>
             <groupId>io.papermc.paper</groupId>

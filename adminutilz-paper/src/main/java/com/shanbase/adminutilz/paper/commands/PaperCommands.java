@@ -61,6 +61,9 @@ public final class PaperCommands {
             return true;
         }
         String head = args[0].toLowerCase(Locale.ROOT);
+        if (head.equals("_confirm") || head.equals("_rewrite")) {
+            return handleAnnouncementAction(plugin, sender, head.equals("_confirm"));
+        }
         if (isBuiltin(head)) {
             return handleBuiltin(plugin, sender, head, rest(args));
         }
@@ -87,6 +90,30 @@ public final class PaperCommands {
         String suggestion = suggestCommand(plugin, head);
         sender.sendMessage(Component.text("Unknown command. " + (suggestion == null ? "" : "Did you mean /au " + suggestion + "?"))
                 .color(NamedTextColor.RED));
+        return true;
+    }
+
+    private static boolean handleAnnouncementAction(AdminUtilzPlugin plugin, CommandSender sender, boolean confirm) {
+        if (!(sender instanceof Player player)) {
+            return true;
+        }
+        var draft = com.shanbase.adminutilz.paper.gui.PendingAnnouncements.poll(player.getUniqueId());
+        if (draft == null) {
+            player.sendMessage(Component.text("No pending announcement (expired or already handled).",
+                    NamedTextColor.RED));
+            return true;
+        }
+        if (confirm) {
+            var util = plugin.module("utilities")
+                    instanceof com.shanbase.adminutilz.modules.utilities.UtilitiesModule m ? m : null;
+            if (util == null) {
+                player.sendMessage(Component.text("Utilities module is disabled.", NamedTextColor.RED));
+                return true;
+            }
+            util.broadcastAnnouncement(player, draft.component(), draft.modes(), draft.ticks(), draft.sound());
+        } else {
+            draft.rewrite().accept(player);
+        }
         return true;
     }
 

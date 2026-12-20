@@ -1,5 +1,5 @@
 name: AdminUtilz
-version: 1.0.1
+version: 1.1.0
 main: com.shanbase.adminutilz.paper.AdminUtilzPlugin
 api-version: '1.21'
 author: shanbase

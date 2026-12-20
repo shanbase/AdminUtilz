@@ -39,6 +39,10 @@ public class ChatMonitor implements Listener {
         }
     }
 
+    public void unmute(String name) {
+        mutedPlayers.remove(name.toLowerCase(java.util.Locale.ROOT));
+    }
+
     public boolean isMuted(String name) {
         return mutedPlayers.contains(name.toLowerCase(java.util.Locale.ROOT));
     }

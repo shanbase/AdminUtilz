@@ -37,7 +37,7 @@ public class UtilitiesModule implements AdminModule {
     private boolean announcementsEnabled = true;
     private BukkitTask announceTask;
     private Component announceComponent;
-    private String announceMode = "chat";
+    private final Set<String> announceModes = ConcurrentHashMap.newKeySet();
     private int announceTicksRemaining;
     private long announceIntervalTicks = 40L;
 
@@ -55,6 +55,7 @@ public class UtilitiesModule implements AdminModule {
     public void onEnable(AdminContext context) {
         this.ctx = context;
         var cfg = context.moduleConfig(ID);
+        announceIntervalTicks = Math.max(10L, cfg.getLong("announce.repeat-interval-ticks", 40L));
         listener = new UtilitiesListener(this);
         listener.loadConfig(cfg);
         context.registerListener(listener);
@@ -137,71 +138,170 @@ public class UtilitiesModule implements AdminModule {
         }
     }
 
+    private static final Set<String> VALID_MODES = Set.of("chat", "title", "actionbar", "bossbar");
+
     public boolean announce(Player sender, String[] args) {
         if (!sender.hasPermission("adminutilz.command")) {
             return false;
         }
         int ticks = -1;
-        String mode = "chat";
-        int start = 1;
-        if (args.length >= 3 && "-t".equalsIgnoreCase(args[0])) {
-            try {
-                ticks = Integer.parseInt(args[1]) * 20;
-            } catch (NumberFormatException ignored) {
+        Sound sound = null;
+        Set<String> modes = new java.util.LinkedHashSet<>();
+        int i = 0;
+        while (i < args.length) {
+            String flag = args[i].toLowerCase(Locale.ROOT);
+            switch (flag) {
+                case "-t", "--time", "-time", "time" -> {
+                    if (i + 1 >= args.length) {
+                        return usageError(sender);
+                    }
+                    try {
+                        int seconds = Integer.parseInt(args[i + 1]);
+                        if (seconds <= 0) {
+                            return usageError(sender);
+                        }
+                        ticks = seconds * 20;
+                    } catch (NumberFormatException e) {
+                        return usageError(sender);
+                    }
+                    i += 2;
+                }
+                case "-m", "--mode", "-mode", "mode" -> {
+                    if (i + 1 >= args.length) {
+                        return usageError(sender);
+                    }
+                    modes.clear();
+                    for (String part : args[i + 1].toLowerCase(Locale.ROOT).split(",")) {
+                        String mode = part.trim();
+                        if (!VALID_MODES.contains(mode)) {
+                            sender.sendMessage(net.kyori.adventure.text.Component.text(
+                                    "Unknown announce mode: " + mode + " (valid: chat, title, actionbar, bossbar)",
+                                    net.kyori.adventure.text.format.NamedTextColor.RED));
+                            return true;
+                        }
+                        modes.add(mode);
+                    }
+                    i += 2;
+                }
+                case "-s", "--sound", "-sound", "sound" -> {
+                    if (i + 1 >= args.length) {
+                        return usageError(sender);
+                    }
+                    try {
+                        sound = Sound.valueOf(args[i + 1].toUpperCase(Locale.ROOT).replace('-', '_'));
+                    } catch (IllegalArgumentException e) {
+                        sender.sendMessage(net.kyori.adventure.text.Component.text(
+                                "Unknown sound: " + args[i + 1], net.kyori.adventure.text.format.NamedTextColor.RED));
+                        return true;
+                    }
+                    i += 2;
+                }
+                case "--" -> i = args.length;
+                default -> {
+                    if (flag.startsWith("-")) {
+                        sender.sendMessage(net.kyori.adventure.text.Component.text(
+                                "Unknown flag: " + args[i], net.kyori.adventure.text.format.NamedTextColor.RED));
+                        return usageError(sender);
+                    }
+                    i = args.length;
+                }
             }
-            start = 2;
         }
-        if (args.length >= start + 1 && "-m".equalsIgnoreCase(args[start])) {
-            if (args.length > start + 1) {
-                mode = args[start + 1].toLowerCase(Locale.ROOT);
-                start += 2;
-            }
+        if (i == 0) {
+            return usageError(sender);
         }
-        String text = String.join(" ", java.util.Arrays.copyOfRange(args, Math.min(start, args.length), args.length));
+        int messageStart = findMessageStart(args);
+        if (messageStart < 0 || messageStart >= args.length) {
+            return usageError(sender);
+        }
+        String text = String.join(" ", java.util.Arrays.copyOfRange(args, messageStart, args.length))
+                .replace("\\n", "\n");
         if (text.isBlank()) {
-            return true;
+            return usageError(sender);
         }
-        Component component = MiniMessage.miniMessage().deserialize(text);
-        broadcastAnnouncement(sender, component, mode, ticks);
+        if (modes.isEmpty()) {
+            modes.add("chat");
+        }
+        Component component = MiniMessage.miniMessage()
+                .deserialize(com.shanbase.adminutilz.core.Markdown.toMiniMessage(text));
+        broadcastAnnouncement(sender, component, modes, ticks, sound);
         return true;
     }
 
-    public void broadcastAnnouncement(Player sender, Component component, String mode, int ticks) {
-        String modeLower = mode == null ? "chat" : mode.toLowerCase(Locale.ROOT);
-        switch (modeLower) {
-            case "title" -> Bukkit.getOnlinePlayers().forEach(p -> {
-                if (!isMuted(p.getUniqueId())) {
-                    p.showTitle(Title.title(component, Component.empty()));
-                }
-            });
-            case "actionbar" -> Bukkit.getOnlinePlayers().forEach(p -> {
-                if (!isMuted(p.getUniqueId())) {
-                    p.sendActionBar(component);
-                }
-            });
-            case "bossbar" -> {
-                String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-                        .plainText().serialize(component);
-                var boss = Bukkit.createBossBar(plain, org.bukkit.boss.BarColor.PINK, org.bukkit.boss.BarStyle.SOLID);
-                Bukkit.getOnlinePlayers().stream().filter(p -> !isMuted(p.getUniqueId())).forEach(boss::addPlayer);
-                Bukkit.getScheduler().runTaskLater(ctx.plugin(), boss::removeAll, 100L);
-                Bukkit.getScheduler().runTaskLater(ctx.plugin(), () -> {
-                    if (boss.getPlayers().isEmpty()) {
-                        boss.setVisible(false);
-                    }
-                }, 105L);
+    private int findMessageStart(String[] args) {
+        int i = 0;
+        while (i < args.length) {
+            if (args[i].equals("--")) {
+                return i + 1 < args.length ? i + 1 : -1;
             }
-            default -> Bukkit.getOnlinePlayers().forEach(p -> {
-                if (!isMuted(p.getUniqueId())) {
-                    p.sendMessage(component);
-                }
-            });
+            String flag = args[i].toLowerCase(Locale.ROOT);
+            if (flag.equals("-t") || flag.equals("--time") || flag.equals("-time") || flag.equals("time")
+                    || flag.equals("-m") || flag.equals("--mode") || flag.equals("-mode") || flag.equals("mode")
+                    || flag.equals("-s") || flag.equals("--sound") || flag.equals("-sound") || flag.equals("sound")) {
+                i += 2;
+            } else {
+                break;
+            }
         }
-        if (ticks > 0 && "chat".equals(modeLower)) {
+        return i < args.length && !args[i].startsWith("-") ? i : -1;
+    }
+
+    private boolean usageError(Player sender) {
+        sender.sendMessage(net.kyori.adventure.text.Component.text(
+                "Usage: /au announce [-t <seconds>] [-m <chat,title,actionbar,bossbar>] [-s <sound>] <message>",
+                net.kyori.adventure.text.format.NamedTextColor.RED));
+        return true;
+    }
+
+    public void broadcastAnnouncement(Player sender, Component component, Set<String> modes, int ticks, Sound sound) {
+        Set<String> modeSet = modes == null || modes.isEmpty() ? Set.of("chat") : modes;
+        for (String mode : modeSet) {
+            switch (mode) {
+                case "title" -> Bukkit.getOnlinePlayers().forEach(p -> {
+                    if (!isMuted(p.getUniqueId())) {
+                        p.showTitle(Title.title(component, Component.empty(),
+                                Title.Times.times(java.time.Duration.ofMillis(500),
+                                        java.time.Duration.ofSeconds(4),
+                                        java.time.Duration.ofMillis(500))));
+                    }
+                });
+                case "actionbar" -> Bukkit.getOnlinePlayers().forEach(p -> {
+                    if (!isMuted(p.getUniqueId())) {
+                        p.sendActionBar(component);
+                    }
+                });
+                case "bossbar" -> {
+                    String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+                            .plainText().serialize(component);
+                    long durationTicks = ticks > 0 ? ticks : 100L;
+                    var boss = Bukkit.createBossBar(plain, org.bukkit.boss.BarColor.PINK, org.bukkit.boss.BarStyle.SOLID);
+                    Bukkit.getOnlinePlayers().stream().filter(p -> !isMuted(p.getUniqueId())).forEach(boss::addPlayer);
+                    boss.setVisible(true);
+                    Bukkit.getScheduler().runTaskLater(ctx.plugin(), () -> boss.setVisible(false), durationTicks);
+                    Bukkit.getScheduler().runTaskLater(ctx.plugin(), () -> {
+                        if (boss.getPlayers().isEmpty()) {
+                            boss.setVisible(false);
+                        }
+                    }, durationTicks + 5L);
+                }
+                default -> Bukkit.getOnlinePlayers().forEach(p -> {
+                    if (!isMuted(p.getUniqueId())) {
+                        p.sendMessage(component);
+                    }
+                });
+            }
+        }
+        if (sound != null) {
+            Bukkit.getOnlinePlayers().stream().filter(p -> !isMuted(p.getUniqueId()))
+                    .forEach(p -> p.playSound(p.getLocation(), sound, 1.0f, 1.0f));
+        }
+        if (ticks > 0 && modeSet.contains("chat")) {
             if (announceTask != null) {
                 announceTask.cancel();
             }
             announceComponent = component;
+            announceModes.clear();
+            announceModes.addAll(modeSet);
             announceTicksRemaining = ticks;
             announceTask = Bukkit.getScheduler().runTaskTimer(ctx.plugin(), () -> {
                 announceTicksRemaining -= announceIntervalTicks;
@@ -219,6 +319,14 @@ public class UtilitiesModule implements AdminModule {
                 });
             }, announceIntervalTicks, announceIntervalTicks);
         }
+        if (sender != null) {
+            sender.sendMessage(net.kyori.adventure.text.Component.text("Preview (only you see this): ",
+                    net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY).append(component));
+        }
+        sender.sendMessage(net.kyori.adventure.text.Component.text(
+                "Announcement sent via " + String.join(", ", modeSet)
+                        + (ticks > 0 ? " (repeating every " + (announceIntervalTicks / 20) + "s for " + (ticks / 20) + "s)" : ""),
+                net.kyori.adventure.text.format.NamedTextColor.GREEN));
     }
 
     public void clearDrops(CommandSender sender) {
@@ -260,7 +368,7 @@ public class UtilitiesModule implements AdminModule {
 
         @Override
         public String usage() {
-            return "[-t <seconds>] [-m <chat|title|actionbar|bossbar>] <message>";
+            return "[-t <seconds>] [-m <chat,title,actionbar,bossbar>] [-s <sound>] [--] <message>";
         }
 
         @Override
@@ -290,11 +398,22 @@ public class UtilitiesModule implements AdminModule {
         @Override
         public List<String> suggest(CommandSender sender, String[] args, String partial) {
             if (args.length == 0) {
-                return List.of("-t", "-m").stream().filter(s -> s.startsWith(partial)).toList();
+                return List.of("-t", "-m", "-s", "--").stream()
+                        .filter(s -> s.startsWith(partial)).toList();
             }
-            if (args.length == 1 && "-m".equalsIgnoreCase(args[0])) {
-                return List.of("chat", "title", "actionbar", "bossbar").stream()
-                        .filter(s -> s.startsWith(partial.toLowerCase(Locale.ROOT))).toList();
+            String prev = args[args.length - 1].toLowerCase(Locale.ROOT);
+            if (args.length >= 2) {
+                String before = args[args.length - 2].toLowerCase(Locale.ROOT);
+                if (before.equals("-m") || before.equals("--mode") || before.equals("-mode") || before.equals("mode")) {
+                    return VALID_MODES.stream().filter(s -> s.startsWith(partial.toLowerCase(Locale.ROOT))).toList();
+                }
+                if (before.equals("-s") || before.equals("--sound") || before.equals("-sound") || before.equals("sound")) {
+                    return List.of("BLOCK_NOTE_BLOCK_PLING", "ENTITY_EXPERIENCE_ORB_PICKUP", "UI_TOAST_CHALLENGE_COMPLETE")
+                            .stream().filter(s -> s.startsWith(partial.toUpperCase(Locale.ROOT))).toList();
+                }
+            }
+            if (prev.equals("-m") || prev.equals("--mode") || prev.equals("-mode") || prev.equals("mode")) {
+                return VALID_MODES.stream().filter(s -> s.startsWith(partial.toLowerCase(Locale.ROOT))).toList();
             }
             return List.of();
         }

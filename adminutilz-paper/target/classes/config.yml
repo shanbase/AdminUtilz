@@ -36,6 +36,12 @@ storage:
 async:
   threads: 4
 
+updater:
+  enabled: true
+  auto-download: false
+  check-interval-hours: 6
+  project-slug: adminutilz
+
 modules:
   staff-account:
     enabled: true
