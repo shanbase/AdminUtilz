@@ -1,5 +1,5 @@
 name: AdminUtilz
-version: ${project.version}
+version: 1.0.1
 main: com.shanbase.adminutilz.paper.AdminUtilzPlugin
 api-version: '1.21'
 author: shanbase

@@ -89,6 +89,10 @@ public class GraveManager implements Listener {
 
     private int itemLossPercent;
 
+    public long despawnSeconds() {
+        return despawnSeconds;
+    }
+
     public String mode() {
         return mode;
     }

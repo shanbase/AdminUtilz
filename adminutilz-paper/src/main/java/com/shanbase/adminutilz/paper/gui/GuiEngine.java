@@ -3,7 +3,9 @@ package com.shanbase.adminutilz.paper.gui;
 import com.shanbase.adminutilz.core.AdminUtilzCore;
 import com.shanbase.adminutilz.core.I18nImpl;
 import com.shanbase.adminutilz.paper.AdminUtilzPlugin;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
@@ -14,7 +16,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -22,12 +23,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
-public class GuiEngine implements Listener, InventoryHolder {
+public class GuiEngine implements Listener {
     private final AdminUtilzPlugin plugin;
     private final AdminUtilzCore core;
-    private Inventory inventory;
-    private final Map<Integer, Consumer<Player>> actions = new HashMap<>();
-    private String title = "AdminUtilz";
 
     public GuiEngine(AdminUtilzPlugin plugin, AdminUtilzCore core) {
         this.plugin = plugin;
@@ -43,7 +41,7 @@ public class GuiEngine implements Listener, InventoryHolder {
     }
 
     public void openPlayers(Player player) {
-        PlayersGui.open(this, player);
+        PlayersGui.open(this, player, 0);
     }
 
     public void openPanel(Player player) {
@@ -52,30 +50,108 @@ public class GuiEngine implements Listener, InventoryHolder {
 
     public void open(Player player, String title, int size, Map<Integer, ItemStack> items,
             Map<Integer, Consumer<Player>> actions) {
-        this.title = title;
-        this.actions.clear();
-        this.actions.putAll(actions);
-        this.inventory = Bukkit.createInventory(this, size, Component.text(title));
-        items.forEach((slot, item) -> {
+        GuiHolder holder = new GuiHolder(size, title);
+        holder.actions.putAll(actions);
+        for (Map.Entry<Integer, ItemStack> entry : items.entrySet()) {
+            int slot = entry.getKey();
             if (slot >= 0 && slot < size) {
-                inventory.setItem(slot, item);
+                holder.inventory.setItem(slot, entry.getValue());
             }
-        });
-        player.openInventory(inventory);
+        }
+        player.openInventory(holder.inventory);
+    }
+
+    public static final class GuiHolder implements InventoryHolder {
+        private final Inventory inventory;
+        private final Map<Integer, Consumer<Player>> actions = new HashMap<>();
+
+        GuiHolder(int size, String title) {
+            this.inventory = Bukkit.createInventory(this, size, Component.text(title));
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
     }
 
     public ItemStack item(Material material, String name, String... lore) {
+        return item(material, name, NamedTextColor.YELLOW, lore);
+    }
+
+    public ItemStack item(Material material, NamedTextColor nameColor, String name, String... lore) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Component.text(name).color(NamedTextColor.YELLOW));
+            meta.displayName(Component.text(name).color(nameColor));
             if (lore.length > 0) {
-                java.util.List<Component> lines = new java.util.ArrayList<>();
-                for (String line : lore) {
-                    lines.add(Component.text(line).color(NamedTextColor.GRAY));
-                }
-                meta.lore(lines);
+                meta.lore(loreLines(lore));
             }
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public ItemStack item(Material material, String name, NamedTextColor nameColor, String... lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Component.text(name).color(nameColor));
+            if (lore.length > 0) {
+                meta.lore(loreLines(lore));
+            }
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public ItemStack glass() {
+        ItemStack pane = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        ItemMeta meta = pane.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Component.text(" "));
+            pane.setItemMeta(meta);
+        }
+        return pane;
+    }
+
+    public ItemStack accentGlass(Material material) {
+        ItemStack pane = new ItemStack(material);
+        ItemMeta meta = pane.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Component.text(" "));
+            pane.setItemMeta(meta);
+        }
+        return pane;
+    }
+
+    public void fillEmpty(Map<Integer, ItemStack> items, int size, int... reserved) {
+        java.util.Set<Integer> skip = new java.util.HashSet<>();
+        for (int slot : reserved) {
+            skip.add(slot);
+        }
+        for (int i = 0; i < size; i++) {
+            if (!items.containsKey(i) && !skip.contains(i)) {
+                items.put(i, glass());
+            }
+        }
+    }
+
+    public void border(Map<Integer, ItemStack> items, int size, Material accent) {
+        ItemStack pane = accentGlass(accent);
+        for (int i = 0; i < 9; i++) {
+            items.putIfAbsent(i, pane);
+        }
+        for (int i = size - 9; i < size; i++) {
+            items.putIfAbsent(i, pane);
+        }
+    }
+
+    public ItemStack glow(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 1, true);
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
             item.setItemMeta(meta);
         }
         return item;
@@ -87,31 +163,30 @@ public class GuiEngine implements Listener, InventoryHolder {
         meta.setOwningPlayer(target);
         meta.displayName(Component.text(name).color(NamedTextColor.YELLOW));
         if (lore.length > 0) {
-            java.util.List<Component> lines = new java.util.ArrayList<>();
-            for (String line : lore) {
-                lines.add(Component.text(line).color(NamedTextColor.GRAY));
-            }
-            meta.lore(lines);
+            meta.lore(loreLines(lore));
         }
         item.setItemMeta(meta);
         return item;
     }
 
-    @Override
-    public Inventory getInventory() {
-        return inventory;
+    private List<Component> loreLines(String... lore) {
+        List<Component> lines = new ArrayList<>(lore.length);
+        for (String line : lore) {
+            lines.add(Component.text(line).color(NamedTextColor.GRAY));
+        }
+        return lines;
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder() instanceof GuiEngine)) {
+        if (!(event.getInventory().getHolder() instanceof GuiHolder holder)) {
             return;
         }
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        Consumer<Player> action = actions.get(event.getRawSlot());
+        Consumer<Player> action = holder.actions.get(event.getRawSlot());
         if (action != null) {
             Bukkit.getScheduler().runTask(plugin, () -> action.accept(player));
         }
@@ -119,23 +194,16 @@ public class GuiEngine implements Listener, InventoryHolder {
 
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (event.getInventory().getHolder() instanceof GuiEngine) {
+        if (event.getInventory().getHolder() instanceof GuiHolder) {
             event.setCancelled(true);
         }
     }
 
-    @EventHandler
-    public void onClose(InventoryCloseEvent event) {
-        actions.clear();
-    }
-
     public void message(Player player, String key, String... pairs) {
-        var resolvers = new net.kyori.adventure.text.minimessage.tag.resolver.TagResolver[0];
-        java.util.List<net.kyori.adventure.text.minimessage.tag.resolver.TagResolver> list =
-                new java.util.ArrayList<>();
+        List<net.kyori.adventure.text.minimessage.tag.resolver.TagResolver> list = new ArrayList<>();
         for (int i = 0; i + 1 < pairs.length; i += 2) {
             list.add(I18nImpl.placeholder(pairs[i], pairs[i + 1]));
         }
-        player.sendMessage(core.i18n().msg(key, list.toArray(resolvers)));
+        player.sendMessage(core.i18n().msg(key, list.toArray(new net.kyori.adventure.text.minimessage.tag.resolver.TagResolver[0])));
     }
 }

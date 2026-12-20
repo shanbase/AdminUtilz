@@ -1,8 +1,11 @@
 com\shanbase\adminutilz\paper\SpectateManager$LocationSnapshot.class
 com\shanbase\adminutilz\paper\integrations\LuckPermsRankProvider.class
 com\shanbase\adminutilz\paper\integrations\PlaceholderApiHook$Expansion.class
+com\shanbase\adminutilz\paper\gui\GuiEngine$GuiHolder.class
 com\shanbase\adminutilz\paper\commands\PaperCommands.class
 com\shanbase\adminutilz\paper\SpectateManager$SpectateSession.class
+com\shanbase\adminutilz\paper\gui\GravesGui.class
+com\shanbase\adminutilz\paper\gui\GraveActionsGui.class
 com\shanbase\adminutilz\paper\AdminUtilzPlugin.class
 com\shanbase\adminutilz\paper\commands\AdminuCommands.class
 com\shanbase\adminutilz\paper\gui\StaffPanelGui.class

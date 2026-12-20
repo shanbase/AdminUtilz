@@ -47,6 +47,9 @@ public class AdminUtilzPlugin extends JavaPlugin {
         core.start();
         gui = new GuiEngine(this, core);
         Bukkit.getPluginManager().registerEvents(gui, this);
+        core.registerIntegration(com.shanbase.adminutilz.api.integration.GraveGui.class,
+                (com.shanbase.adminutilz.api.integration.GraveGui) viewer ->
+                        com.shanbase.adminutilz.paper.gui.GravesGui.open(gui, viewer, 0));
         spectate = new SpectateManager(this, core);
         AdminuCommands.register(this);
         getLogger().info("AdminUtilz enabled.");

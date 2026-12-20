@@ -25,6 +25,7 @@ com\shanbase\adminutilz\api\model\AuditEntry.class
 com\shanbase\adminutilz\api\I18n.class
 com\shanbase\adminutilz\api\storage\SqlDialect.class
 com\shanbase\adminutilz\api\util\AsyncExecutor.class
+com\shanbase\adminutilz\api\integration\GraveGui.class
 com\shanbase\adminutilz\api\storage\StorageType.class
 com\shanbase\adminutilz\api\integration\EconomyProvider.class
 com\shanbase\adminutilz\api\AdminContext.class

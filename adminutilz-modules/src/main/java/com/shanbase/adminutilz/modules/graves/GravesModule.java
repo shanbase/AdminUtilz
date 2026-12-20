@@ -150,7 +150,14 @@ public class GravesModule implements AdminModule {
                                 com.shanbase.adminutilz.core.I18nImpl.placeholder("xp", String.valueOf(r.experience()))));
                     }
                 }
-                case "gui" -> player.sendMessage(ctx.i18n().msg("grave.gui-unavailable"));
+                case "gui" -> {
+                    var graveGui = ctx.integration(com.shanbase.adminutilz.api.integration.GraveGui.class);
+                    if (graveGui != null) {
+                        graveGui.open(player);
+                    } else {
+                        player.sendMessage(ctx.i18n().msg("grave.gui-unavailable"));
+                    }
+                }
                 default -> player.sendMessage(ctx.i18n().msg("general.usage",
                         com.shanbase.adminutilz.core.I18nImpl.placeholder("usage", "/au graves " + usage())));
             }

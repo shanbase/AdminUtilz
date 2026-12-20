@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.shanbase</groupId>
         <artifactId>adminutilz-parent</artifactId>
-        <version>1.0.0</version>
+        <version>1.0.1</version>
     </parent>
     <artifactId>adminutilz-core</artifactId>
     <name>AdminUtilz Core</name>
@@ -15,7 +15,7 @@
         <dependency>
             <groupId>com.shanbase</groupId>
             <artifactId>adminutilz-api</artifactId>
-            <version>1.0.0</version>
+            <version>1.0.1</version>
         </dependency>
         <dependency>
             <groupId>io.papermc.paper</groupId>
