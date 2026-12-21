@@ -66,11 +66,10 @@ public final class AnnounceWizardGui {
                 "Stays for the chosen duration"));
         actions.put(26, p -> durationPage(gui, p, util, back, "bossbar"));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE, back,
+        gui.navBar(items, actions, THEME, SIZE, back,
                 p -> typePage(gui, p, util, back));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Announcement - Choose Type", SIZE, items, actions);
     }
 
@@ -92,7 +91,7 @@ public final class AnnounceWizardGui {
                 "Choose duration",
                 mode.equals("chat") ? "Chat repeats for the chosen time"
                         : mode.equals("bossbar") ? "Boss bar stays for the chosen time"
-                        : "Shown once (titles/action bars are momentary)"));
+                        : "Shown once (titles/action bars are momentary"));
 
         items.put(20, gui.primaryItem(THEME, Material.BARRIER, "Once",
                 "Send a single time, no repeat"));
@@ -135,12 +134,11 @@ public final class AnnounceWizardGui {
                     }
                 }));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> typePage(gui, p, util, back),
                 p -> durationPage(gui, p, util, back, mode));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Announcement - Duration (" + modeLabel + ")", SIZE, items, actions);
     }
 
@@ -174,12 +172,11 @@ public final class AnnounceWizardGui {
                 "Best for longer announcements"));
         actions.put(24, p -> openBook(gui, p, util, back, mode, ticks));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> durationPage(gui, p, util, back, mode),
                 p -> textMethodPage(gui, p, util, back, mode, ticks));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Announcement - Write Text (" + modeLabel + ")", SIZE, items, actions);
     }
 
@@ -201,7 +198,7 @@ public final class AnnounceWizardGui {
         gui.openInput(viewer, "Announcement Text (" + modeLabel + ", " + durationLabel + ")",
                 "announcement text - supports Markdown and \\n for new lines",
                 text -> sendPreview(gui, viewer, util, back, mode, ticks,
-                        text.replace("\n", "\n"),
+                        text.replace("\\n", "\n"),
                         p -> textPage(gui, p, util, back, mode, ticks)));
     }
 

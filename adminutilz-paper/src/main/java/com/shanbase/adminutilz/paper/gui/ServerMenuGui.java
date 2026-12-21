@@ -32,7 +32,7 @@ public final class ServerMenuGui {
         gui.border(items, THEME, SIZE);
 
         // Header - server info
-        items.put(GuiLayout.HUB_HEADER_SLOT, gui.item(THEME, Material.CRAFTING_TABLE, NamedTextColor.YELLOW, "Server",
+        items.put(GuiLayout.HUB_HEADER_SLOT, gui.item(THEME, Material.ANVIL, NamedTextColor.YELLOW, "Server",
                 "Online: " + Bukkit.getOnlinePlayers().size() + "/" + Bukkit.getMaxPlayers(),
                 "TPS: " + String.format(java.util.Locale.ROOT, "%.1f", tps),
                 "Worlds: " + Bukkit.getWorlds().size(),
@@ -102,7 +102,7 @@ public final class ServerMenuGui {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"modules", "status"});
         });
-        items.put(31, gui.primaryItem(THEME, Material.CHEST, "Storage Status",
+        items.put(31, gui.primaryItem(THEME, Material.ENDER_CHEST, "Storage Status",
                 "Show storage backend and migration info"));
         actions.put(31, p -> {
             p.closeInventory();
@@ -132,12 +132,12 @@ public final class ServerMenuGui {
                     }
                 }));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> MainMenuGui.open(gui, p),
                 p -> open(gui, p));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Server Management", SIZE, items, actions);
     }
 }

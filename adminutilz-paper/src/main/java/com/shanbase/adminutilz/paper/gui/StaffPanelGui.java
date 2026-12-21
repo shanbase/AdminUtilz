@@ -30,7 +30,7 @@ public final class StaffPanelGui {
         gui.border(items, THEME, SIZE);
 
         double tps = Bukkit.getTPS().length > 0 ? Bukkit.getTPS()[0] : 20.0;
-        items.put(GuiLayout.HUB_HEADER_SLOT, gui.head(viewer, viewer.getName() + (inStaff ? " §7(Staff)" : ""),
+        items.put(GuiLayout.HUB_HEADER_SLOT, gui.head(viewer, viewer.getName() + (inStaff ? " (Staff)" : ""),
                 "Profile: " + (inStaff ? "staff" : "player"),
                 "Ping: " + viewer.getPing() + "ms",
                 "Server: " + Bukkit.getOnlinePlayers().size() + " online | TPS: "
@@ -116,13 +116,13 @@ public final class StaffPanelGui {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"modules", "status"});
         });
-        items.put(31, gui.primaryItem(THEME, Material.CHEST, "Storage Status",
+        items.put(31, gui.primaryItem(THEME, Material.ENDER_CHEST, "Storage Status",
                 "Show storage backend info"));
         actions.put(31, p -> {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"storage", "status"});
         });
-        items.put(33, gui.primaryItem(THEME, Material.BOOK, "Rule Book",
+        items.put(33, gui.primaryItem(THEME, Material.ENCHANTED_BOOK, "Rule Book",
                 "Give yourself the rule book"));
         actions.put(33, p -> {
             if (util != null && util.ruleBook() != null) {
@@ -146,12 +146,12 @@ public final class StaffPanelGui {
                     }
                 }));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> MainMenuGui.open(gui, p),
                 p -> open(gui, p));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Staff Panel", SIZE, items, actions);
     }
 }

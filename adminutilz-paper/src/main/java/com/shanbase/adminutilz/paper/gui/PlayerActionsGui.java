@@ -73,12 +73,12 @@ public final class PlayerActionsGui {
                 "random TP, lightning, web trap"));
         actions.put(25, p -> openTroll(gui, p, target));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> PlayersGui.open(gui, p, 0),
                 p -> open(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Manage: " + target.getName(), SIZE, items, actions, rightActions);
     }
 
@@ -91,7 +91,7 @@ public final class PlayerActionsGui {
         items.put(GuiLayout.SUBMENU_HEADER, gui.primaryItem(THEME, Material.ENDER_PEARL, "Movement & View",
                 "Actions for " + target.getName()));
 
-        items.put(19, gui.primaryItem(THEME, Material.ENDER_PEARL, "Teleport To",
+        items.put(19, gui.primaryItem(THEME, Material.CHORUS_FRUIT, "Teleport To",
                 "Teleport yourself to " + target.getName()));
         actions.put(19, p -> p.teleport(target.getLocation()));
 
@@ -130,12 +130,12 @@ public final class PlayerActionsGui {
             gui.core().commands().dispatch(p, new String[]{"graves", "tp", target.getName()});
         });
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openMovement(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Movement & View: " + target.getName(), SIZE, items, actions);
     }
 
@@ -211,12 +211,12 @@ public final class PlayerActionsGui {
             notify(gui, p, "Cured " + target.getName() + ".");
         });
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openState(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Player State: " + target.getName(), SIZE, items, actions);
     }
 
@@ -281,17 +281,17 @@ public final class PlayerActionsGui {
                 () -> openModeration(gui, p, target)));
 
         if (util != null && util.ruleBook() != null) {
-            items.put(26, gui.primaryItem(THEME, Material.KNOWLEDGE_BOOK, "Give Rulebook",
+            items.put(26, gui.primaryItem(THEME, Material.ENCHANTED_BOOK, "Give Rulebook",
                     "Give " + target.getName() + " the server rule book"));
             actions.put(26, p -> util.ruleBook().giveBook(target));
         }
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openModeration(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Moderation: " + target.getName(), SIZE, items, actions);
     }
 
@@ -362,12 +362,12 @@ public final class PlayerActionsGui {
             notify(gui, p, "Web-trapped " + target.getName() + ".");
         });
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openTroll(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Troll: " + target.getName(), SIZE, items, actions);
     }
 }

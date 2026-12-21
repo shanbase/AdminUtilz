@@ -132,7 +132,7 @@ public final class GravesGui {
         items.put(GuiLayout.LIST_CLOSE, gui.navItem(THEME, Material.BARRIER, "Close", THEME.danger));
         actions.put(GuiLayout.LIST_CLOSE, Player::closeInventory);
 
-        gui.fillEmpty(items, SIZE,
+        gui.fillEmpty(items, THEME, SIZE,
                 GuiLayout.LIST_BACK, GuiLayout.LIST_SEARCH, GuiLayout.LIST_CLEAR,
                 GuiLayout.LIST_PAGE_LABEL, GuiLayout.LIST_PREV, GuiLayout.LIST_NEXT,
                 GuiLayout.LIST_PLAYERS, GuiLayout.LIST_CLOSE);

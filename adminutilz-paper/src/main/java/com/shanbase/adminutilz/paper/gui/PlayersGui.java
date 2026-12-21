@@ -102,7 +102,7 @@ public final class PlayersGui {
                     "No players match your filter" + (filter.isEmpty() ? "" : ": " + filter)));
         }
 
-        // Navigation bar - list style
+        // Navigation bar - list style (theme-aware)
         items.put(GuiLayout.LIST_BACK, gui.navItem(THEME, Material.ARROW, "Back", THEME.warning,
                 "Return to main menu"));
         actions.put(GuiLayout.LIST_BACK, p -> MainMenuGui.open(gui, p));
@@ -142,7 +142,7 @@ public final class PlayersGui {
         items.put(GuiLayout.LIST_CLOSE, gui.navItem(THEME, Material.BARRIER, "Close", THEME.danger));
         actions.put(GuiLayout.LIST_CLOSE, Player::closeInventory);
 
-        gui.fillEmpty(items, SIZE,
+        gui.fillEmpty(items, THEME, SIZE,
                 GuiLayout.LIST_BACK, GuiLayout.LIST_SEARCH, GuiLayout.LIST_CLEAR,
                 GuiLayout.LIST_PAGE_LABEL, GuiLayout.LIST_PREV, GuiLayout.LIST_NEXT,
                 GuiLayout.LIST_PLAYERS, GuiLayout.LIST_CLOSE);

@@ -26,7 +26,7 @@ public final class MainMenuGui {
         gui.border(items, THEME, SIZE);
 
         // Header - player profile
-        items.put(GuiLayout.HUB_HEADER_SLOT, gui.head(viewer, viewer.getName() + (inStaff ? " §7(Staff)" : ""),
+        items.put(GuiLayout.HUB_HEADER_SLOT, gui.head(viewer, viewer.getName() + (inStaff ? " (Staff)" : ""),
                 "Profile: " + (inStaff ? "staff" : "player"),
                 "Ping: " + viewer.getPing() + "ms",
                 "Online: " + Bukkit.getOnlinePlayers().size()
@@ -44,7 +44,7 @@ public final class MainMenuGui {
                 "Right-click = teleport"));
         actions.put(GuiLayout.HUB_CATEGORY_1, p -> PlayersGui.open(gui, p, 0));
 
-        items.put(GuiLayout.HUB_CATEGORY_2, gui.primaryItem(THEME, Material.REDSTONE, "Server Management",
+        items.put(GuiLayout.HUB_CATEGORY_2, gui.primaryItem(THEME, Material.COMMAND_BLOCK, "Server Management",
                 "Panic mode, announcements,",
                 "clear drops, storage, modules,",
                 "and reload"));
@@ -70,7 +70,7 @@ public final class MainMenuGui {
             p.closeInventory();
             gui.plugin().spectate().random(p);
         });
-        items.put(GuiLayout.HUB_QUICK_2, gui.primaryItem(THEME, Material.PLAYER_HEAD, "Player Lookup",
+        items.put(GuiLayout.HUB_QUICK_2, gui.primaryItem(THEME, Material.NAME_TAG, "Player Lookup",
                 "Look up a player or IP,",
                 "for history and alts"));
         actions.put(GuiLayout.HUB_QUICK_2, p -> gui.openInput(p, "Lookup Player", "player name or IP",
@@ -103,12 +103,12 @@ public final class MainMenuGui {
                 spectating ? NamedTextColor.GREEN : NamedTextColor.GRAY, "Spectating",
                 spectating ? "Active" : "Inactive"));
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p),
                 p -> open(gui, p));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "AdminUtilz - Main Menu", SIZE, items, actions);
     }
 }

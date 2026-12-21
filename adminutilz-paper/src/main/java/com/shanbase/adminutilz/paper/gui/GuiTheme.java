@@ -37,8 +37,7 @@ public enum GuiTheme {
     GRAVES(
             NamedTextColor.YELLOW, NamedTextColor.GRAY, NamedTextColor.GREEN,
             NamedTextColor.RED, NamedTextColor.GOLD, NamedTextColor.DARK_GRAY,
-            Material.BONE_BLOCK == null ? Material.BLACK_STAINED_GLASS_PANE : Material.BONE_BLOCK,
-            Material.OBSIDIAN),
+            Material.BONE_BLOCK, Material.OBSIDIAN),
 
     /** Action submenus - orange & gold, energetic. */
     ACTIONS(

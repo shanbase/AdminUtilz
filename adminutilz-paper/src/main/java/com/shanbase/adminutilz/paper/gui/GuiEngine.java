@@ -100,37 +100,30 @@ public class GuiEngine implements Listener {
         return item;
     }
 
-    /** Primary action - theme primary color. */
     public ItemStack primaryItem(GuiTheme theme, Material material, String name, String... lore) {
         return item(theme, material, theme.primary, name, lore);
     }
 
-    /** Positive / safe action - green. */
     public ItemStack successItem(GuiTheme theme, Material material, String name, String... lore) {
         return item(theme, material, theme.success, name, lore);
     }
 
-    /** Destructive / blocking action - red. */
     public ItemStack dangerItem(GuiTheme theme, Material material, String name, String... lore) {
         return item(theme, material, theme.danger, name, lore);
     }
 
-    /** Caution / toggle - gold. */
     public ItemStack warningItem(GuiTheme theme, Material material, String name, String... lore) {
         return item(theme, material, theme.warning, name, lore);
     }
 
-    /** Informational / read-only - muted gray. */
     public ItemStack infoItem(GuiTheme theme, Material material, String name, String... lore) {
         return item(theme, material, theme.muted, name, lore);
     }
 
-    /** Navigation button - back / refresh / close. */
     public ItemStack navItem(GuiTheme theme, Material material, String name, NamedTextColor color, String... lore) {
         return item(theme, material, color, name, lore);
     }
 
-    /** Legacy nav item without theme. */
     public ItemStack navItem(Material material, String name, NamedTextColor color, String... lore) {
         return item(material, color, name, lore);
     }
@@ -163,7 +156,6 @@ public class GuiEngine implements Listener {
         return pane;
     }
 
-    /** Section header: "— Category —" in theme muted color on a border pane. */
     public ItemStack header(GuiTheme theme, String label) {
         return item(theme, theme.borderMaterial, theme.muted, "\u2500 " + label + " \u2500");
     }
@@ -196,7 +188,6 @@ public class GuiEngine implements Listener {
         return item;
     }
 
-    /** Status dot: lime glass when active, gray glass when inactive. */
     public ItemStack statusDot(boolean active, String label) {
         ItemStack item = new ItemStack(
                 active ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE);
@@ -210,12 +201,10 @@ public class GuiEngine implements Listener {
         return item;
     }
 
-    /** Gradient title using MiniMessage. */
     public Component title(String gradient) {
         return MM.deserialize(gradient);
     }
 
-    /** Plain title with theme color. */
     public Component title(GuiTheme theme, String text) {
         return Component.text(text).color(theme.title).decoration(TextDecoration.ITALIC, false);
     }
@@ -229,12 +218,12 @@ public class GuiEngine implements Listener {
     }
 
     /* ---------------------------------------------------------------- layout helpers */
-    public void fillEmpty(Map<Integer, ItemStack> items, int size, int... reserved) {
+    public void fillEmpty(Map<Integer, ItemStack> items, GuiTheme theme, int size, int... reserved) {
         Set<Integer> skip = new HashSet<>();
         for (int slot : reserved) skip.add(slot);
         for (int i = 0; i < size; i++) {
             if (!items.containsKey(i) && !skip.contains(i)) {
-                items.put(i, glass());
+                items.put(i, glass(theme));
             }
         }
     }
@@ -250,9 +239,9 @@ public class GuiEngine implements Listener {
         }
     }
 
-    /** Standard navigation bar: back | refresh | close. */
     public void navBar(Map<Integer, ItemStack> items,
             Map<Integer, Consumer<Player>> actions,
+            GuiTheme theme,
             int size,
             Consumer<Player> backAction, Consumer<Player> refreshAction) {
         int backSlot, refreshSlot, closeSlot;
@@ -266,13 +255,13 @@ public class GuiEngine implements Listener {
             closeSlot = GuiLayout.NAV_CLOSE_54;
         }
 
-        items.put(backSlot, navItem(GuiTheme.MAIN, Material.ARROW, "Back", GuiTheme.MAIN.warning,
+        items.put(backSlot, navItem(theme, Material.ARROW, "Back", theme.warning,
                 "Return to previous menu"));
         actions.put(backSlot, backAction);
-        items.put(refreshSlot, navItem(GuiTheme.MAIN, Material.SUNFLOWER, "Refresh", GuiTheme.MAIN.primary,
+        items.put(refreshSlot, navItem(theme, Material.SUNFLOWER, "Refresh", theme.primary,
                 "Reload this menu"));
         actions.put(refreshSlot, refreshAction);
-        items.put(closeSlot, navItem(GuiTheme.MAIN, Material.BARRIER, "Close", GuiTheme.MAIN.danger));
+        items.put(closeSlot, navItem(theme, Material.BARRIER, "Close", theme.danger));
         actions.put(closeSlot, Player::closeInventory);
     }
 
@@ -353,8 +342,11 @@ public class GuiEngine implements Listener {
             }
         }
         String finalText = text.toString().trim();
+        Player player = event.getPlayer();
+        // Remove the book from the player's hand so it doesn't linger in inventory
+        player.getInventory().setItemInMainHand(null);
         if (finalText.isBlank()) {
-            event.getPlayer().sendMessage(Component.text("Book was empty - cancelled.", NamedTextColor.RED));
+            player.sendMessage(Component.text("Book was empty - cancelled.", NamedTextColor.RED));
             return;
         }
         Bukkit.getScheduler().runTask(plugin, () -> callback.accept(finalText));

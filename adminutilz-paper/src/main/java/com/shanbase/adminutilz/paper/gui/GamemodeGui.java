@@ -34,12 +34,12 @@ public final class GamemodeGui {
         add(items, actions, gui, 25, Material.MAP, "Adventure",
                 "Set " + target.getName() + " to adventure", GameMode.ADVENTURE, target);
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> PlayerActionsGui.open(gui, p, target),
                 p -> open(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Gamemode: " + target.getName(), SIZE, items, actions);
     }
 

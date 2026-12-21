@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -36,7 +37,7 @@ public final class ConfirmGui {
         items.put(GuiLayout.CONFIRM_MESSAGE, gui.item(GuiTheme.CONFIRM, Material.PAPER, NamedTextColor.YELLOW, title,
                 message));
 
-        items.put(GuiLayout.CONFIRM_YES, gui.successItem(GuiTheme.CONFIRM, Material.LIME_STAINED_GLASS_PANE, "Confirm",
+        items.put(GuiLayout.CONFIRM_YES, gui.successItem(GuiTheme.CONFIRM, Material.ENCHANTED_GOLDEN_APPLE, "Confirm",
                 "Yes, proceed with this action."));
         actions.put(GuiLayout.CONFIRM_YES, p -> {
             p.closeInventory();
@@ -44,7 +45,7 @@ public final class ConfirmGui {
             if (onConfirm != null) onConfirm.run();
         });
 
-        items.put(GuiLayout.CONFIRM_NO, gui.dangerItem(GuiTheme.CONFIRM, Material.RED_STAINED_GLASS_PANE, "Cancel",
+        items.put(GuiLayout.CONFIRM_NO, gui.dangerItem(GuiTheme.CONFIRM, Material.BARRIER, "Cancel",
                 "Abort and return to the previous menu."));
         actions.put(GuiLayout.CONFIRM_NO, p -> {
             p.closeInventory();
@@ -52,7 +53,7 @@ public final class ConfirmGui {
             if (onCancel != null) onCancel.run();
         });
 
-        gui.fillEmpty(items, size, GuiLayout.CONFIRM_YES, GuiLayout.CONFIRM_MESSAGE, GuiLayout.CONFIRM_NO);
+        gui.fillEmpty(items, GuiTheme.CONFIRM, size, GuiLayout.CONFIRM_YES, GuiLayout.CONFIRM_MESSAGE, GuiLayout.CONFIRM_NO);
         gui.open(viewer, title, size, items, actions);
     }
 }

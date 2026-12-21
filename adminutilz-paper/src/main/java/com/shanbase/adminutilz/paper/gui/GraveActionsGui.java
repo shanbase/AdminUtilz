@@ -78,12 +78,12 @@ public final class GraveActionsGui {
                 () -> open(gui, p, session)));
         }
 
-        // Navigation bar
-        gui.navBar(items, actions, SIZE,
+        // Navigation bar (theme-aware)
+        gui.navBar(items, actions, THEME, SIZE,
                 p -> GravesGui.open(gui, p, 0),
                 p -> open(gui, p, session));
 
-        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
+        gui.fillEmpty(items, THEME, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Grave: " + ownerName, SIZE, items, actions);
     }
 }
