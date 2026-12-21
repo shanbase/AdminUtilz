@@ -2,42 +2,30 @@
 
 ## [Unreleased] — GUI Overhaul
 
+### Critical Bug Fixes
+- **Book & Quill no longer lingers in inventory** after announcement confirmation — book is removed from hand on submit
+- **Fixed `text.replace("\\n", "\\n")` no-op** in Announcement Wizard — literal `\n` now correctly converts to real newlines
+- **Fixed `navBar()` hardcoded to GuiTheme.MAIN** — every menu's Back/Refresh/Close now uses its own theme colors
+- **Fixed `fillEmpty()` hardcoded to GuiTheme.MAIN** — filler glass matches each menu's theme
+- **Fixed `GuiTheme.GRAVES` meaningless `Material.BONE_BLOCK == null` check**
+- **Fixed raw `§7` section sign** in MainMenuGui and StaffPanelGui
+- **Fixed ServerMenuGui hardcoded slots** — now uses GuiLayout constants
+- **Fixed AnnounceWizardGui paren count errors** that prevented compilation
+
 ### GUI System (100X UI improvement)
-- **Themed menu system** (`GuiTheme`): 7 distinct themes — MAIN (gold), SERVER (redstone), PLAYERS (aqua), STAFF (void), GRAVES (bone), ACTIONS (orange), CONFIRM (red/green) — each with dedicated border glass, accent block, and color palette so every menu reads as one cohesive product.
-- **Consistent layout** (`GuiLayout`): fixed slot maps per menu size (54-slot hubs, 54-slot lists, 36-slot submenus, 27-slot confirms). Back / Refresh / Close always in the same slots (45/48/50 or 27/31/34).
-- **`GuiEngine` overhaul**: theme-aware item factories (`primaryItem`, `successItem`, `dangerItem`, `warningItem`, `infoItem`, `navItem`), status dots (lime/gray glass for active/inactive), full-frame borders (top + bottom + sides), click sound on every interaction, open sound on menu open.
-- **`ConfirmGui`**: confirmation dialogs for destructive actions — clear inventory, kick, claim grave items, restore grave.
-- **Empty states** on list menus when no results match the filter.
-- **`navBar()`**: standardized Back / Refresh / Close on every submenu, no more inconsistent placement.
+- **Themed menu system** (`GuiTheme`): 7 distinct themes — MAIN (gold), SERVER (redstone), PLAYERS (aqua), STAFF (void), GRAVES (bone), ACTIONS (orange), CONFIRM (red/green)
+- **Consistent layout** (`GuiLayout`): fixed slot maps per menu size (54-slot hubs, 54-slot lists, 36-slot submenus, 27-slot confirms). Back / Refresh / Close always in the same slots
+- **`GuiEngine` overhaul**: theme-aware item factories, status dots, full-frame borders, click sound on every interaction, open sound on menu open
+- **`ConfirmGui`**: confirmation dialogs for destructive actions — clear inventory, kick, claim grave items, restore grave
+- **Empty states** on list menus when no results match the filter
+- **`navBar()`**: standardized Back / Refresh / Close on every submenu
 
-### Main Menu (`/au gui`)
-- Premium gold/aqua theme with color-coded status row (staff mode / vanish / spectating, ping, TPS).
-- Glowing player head when in staff mode.
-
-### Server Menu
-- Redstone/tech theme, danger-styled Reload button.
-
-### Player Manager (`/au gui` → Players)
-- **Added search** via anvil input with clear-filter button (was missing from this menu).
-- Pagination with empty state when no players match.
-
-### Player Actions (click a head → submenus)
-- Four submenus (Movement & View, Player State, Moderation, Troll) each with consistent nav bar.
-- **Confirmations** before Clear Inventory and Kick.
-- Current gamemode highlighted green in Gamemode submenu.
-
-### Staff Panel (`/au panel`)
-- Dark void theme, consistent navigation bar.
-
-### Announcement Wizard
-- 3-step wizard with consistent Back / Refresh / Close placement on every page.
-- Book & Quill highlighted as success action.
-
-### Graves GUI
-- **Added search** by owner name with clear-filter button (was missing).
-- Pagination with empty state when no graves match.
-- Spooky bone/obsidian theme.
-- **Confirmations** before Claim Items and Restore.
+### Unique Materials Per Button
+- Main Menu: COMMAND_BLOCK (Server Management), NAME_TAG (Player Lookup)
+- Server Menu: ANVIL (Server header), ENDER_CHEST (Storage Status)
+- Player Actions: CHORUS_FRUIT (Teleport), IRON_SWORD (Gamemode), ENCHANTED_BOOK (Rulebook)
+- Confirm: ENCHANTED_GOLDEN_APPLE (Confirm), BARRIER (Cancel)
+- Staff Panel: ENCHANTED_BOOK (Rule Book)
 
 ## [1.1.0]
 
