@@ -15,31 +15,44 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class GravesGui {
-    private static final int SIZE = 54;
-    private static final int PER_PAGE = 36;
-    private static final int CONTENT_START = 9;
+    private static final GuiTheme THEME = GuiTheme.GRAVES;
+    private static final int SIZE = GuiLayout.LIST_SIZE;
+    private static final int PER_PAGE = GuiLayout.LIST_PER_PAGE;
+    private static final int CONTENT_START = GuiLayout.LIST_CONTENT_START;
 
     private GravesGui() {
     }
 
     public static void open(GuiEngine gui, Player viewer, int page) {
+        open(gui, viewer, page, "");
+    }
+
+    public static void open(GuiEngine gui, Player viewer, int page, String query) {
         GravesModule module = gui.plugin().module("graves") instanceof GravesModule m ? m : null;
         if (module == null || module.manager() == null) {
             viewer.sendMessage(gui.core().i18n().msg("general.feature-disabled"));
             return;
         }
         GraveManager manager = module.manager();
+        String filter = query == null ? "" : query.trim();
         List<GraveManager.GraveSession> graves = new ArrayList<>(manager.sessions());
+        if (!filter.isEmpty()) {
+            graves.removeIf(s -> {
+                String owner = s.record().ownerName();
+                return owner == null || !owner.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT));
+            });
+        }
         graves.sort(Comparator.comparing((GraveManager.GraveSession s) -> s.record().createdAt()).reversed());
         int pages = Math.max(1, (graves.size() + PER_PAGE - 1) / PER_PAGE);
         page = Math.max(0, Math.min(page, pages - 1));
         final int currentPage = page;
+        final String currentQuery = filter;
 
         Map<Integer, ItemStack> items = new HashMap<>();
         Map<Integer, java.util.function.Consumer<Player>> actions = new HashMap<>();
         long now = System.currentTimeMillis();
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+        gui.border(items, THEME, SIZE);
 
         int slot = CONTENT_START;
         for (int i = currentPage * PER_PAGE; i < Math.min(graves.size(), (currentPage + 1) * PER_PAGE); i++) {
@@ -64,7 +77,7 @@ public final class GravesGui {
             if (owner != null && !record.claimed()) {
                 icon = gui.head(owner, "Grave of " + ownerName, lore.toArray(new String[0]));
             } else {
-                icon = gui.item(mat, NamedTextColor.YELLOW, "Grave of " + ownerName, lore.toArray(new String[0]));
+                icon = gui.item(THEME, mat, NamedTextColor.YELLOW, "Grave of " + ownerName, lore.toArray(new String[0]));
             }
             if (!record.claimed()) {
                 gui.glow(icon);
@@ -75,33 +88,54 @@ public final class GravesGui {
             slot++;
         }
 
-        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
-                "Return to main menu"));
-        actions.put(45, p -> MainMenuGui.open(gui, p));
+        // Empty state
+        if (graves.isEmpty()) {
+            items.put(22, gui.infoItem(THEME, Material.BARRIER, "No graves found",
+                    "No graves match your filter" + (filter.isEmpty() ? "" : ": " + filter)));
+        }
 
-        items.put(48, gui.item(Material.CHEST, NamedTextColor.YELLOW, "Graves",
+        items.put(GuiLayout.LIST_BACK, gui.navItem(THEME, Material.ARROW, "Back", THEME.warning,
+                "Return to main menu"));
+        actions.put(GuiLayout.LIST_BACK, p -> MainMenuGui.open(gui, p));
+
+        items.put(GuiLayout.LIST_SEARCH, gui.primaryItem(THEME, Material.NAME_TAG, "Search",
+                filter.isEmpty() ? "Filter graves by owner" : "Filter: " + filter,
+                "Click to type a new search"));
+        actions.put(GuiLayout.LIST_SEARCH, p -> gui.openInput(p, "Search Graves", "owner name",
+                q -> GravesGui.open(gui, p, 0, q)));
+
+        if (!filter.isEmpty()) {
+            items.put(GuiLayout.LIST_CLEAR, gui.dangerItem(THEME, Material.BARRIER, "Clear Filter",
+                    "Show all graves again"));
+            actions.put(GuiLayout.LIST_CLEAR, p -> open(gui, p, 0, ""));
+        }
+
+        items.put(GuiLayout.LIST_PAGE_LABEL, gui.item(THEME, Material.CHEST, NamedTextColor.YELLOW, "Graves",
                 graves.size() + " total", "Page " + (currentPage + 1) + "/" + pages));
 
-        items.put(49, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
+        items.put(GuiLayout.LIST_PREV, gui.navItem(THEME, Material.ARROW, "Previous Page", THEME.primary,
                 currentPage > 0 ? "Go to page " + currentPage : "No previous page"));
         if (currentPage > 0) {
-            actions.put(49, p -> open(gui, p, currentPage - 1));
+            actions.put(GuiLayout.LIST_PREV, p -> open(gui, p, currentPage - 1, currentQuery));
         }
 
-        items.put(50, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
+        items.put(GuiLayout.LIST_NEXT, gui.navItem(THEME, Material.ARROW, "Next Page", THEME.primary,
                 currentPage < pages - 1 ? "Go to page " + (currentPage + 2) : "No next page"));
         if (currentPage < pages - 1) {
-            actions.put(50, p -> open(gui, p, currentPage + 1));
+            actions.put(GuiLayout.LIST_NEXT, p -> open(gui, p, currentPage + 1, currentQuery));
         }
 
-        items.put(52, gui.item(Material.COMPASS, NamedTextColor.AQUA, "Player List",
+        items.put(GuiLayout.LIST_PLAYERS, gui.primaryItem(THEME, Material.COMPASS, "Player List",
                 "Back to online players"));
-        actions.put(52, p -> PlayersGui.open(gui, p, 0));
+        actions.put(GuiLayout.LIST_PLAYERS, p -> PlayersGui.open(gui, p, 0));
 
-        items.put(53, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
-        actions.put(53, Player::closeInventory);
+        items.put(GuiLayout.LIST_CLOSE, gui.navItem(THEME, Material.BARRIER, "Close", THEME.danger));
+        actions.put(GuiLayout.LIST_CLOSE, Player::closeInventory);
 
-        gui.fillEmpty(items, SIZE, 45, 48, 49, 50, 52, 53);
+        gui.fillEmpty(items, SIZE,
+                GuiLayout.LIST_BACK, GuiLayout.LIST_SEARCH, GuiLayout.LIST_CLEAR,
+                GuiLayout.LIST_PAGE_LABEL, GuiLayout.LIST_PREV, GuiLayout.LIST_NEXT,
+                GuiLayout.LIST_PLAYERS, GuiLayout.LIST_CLOSE);
         gui.open(viewer, "Graves (" + graves.size() + ") - Page " + (currentPage + 1) + "/" + pages,
                 SIZE, items, actions);
     }

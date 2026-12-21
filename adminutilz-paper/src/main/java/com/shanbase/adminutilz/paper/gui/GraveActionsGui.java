@@ -11,7 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class GraveActionsGui {
-    private static final int SIZE = 54;
+    private static final GuiTheme THEME = GuiTheme.GRAVES;
+    private static final int SIZE = GuiLayout.HUB_SIZE;
 
     private GraveActionsGui() {
     }
@@ -24,7 +25,7 @@ public final class GraveActionsGui {
         boolean canAct = viewer.getUniqueId().equals(record.ownerUuid())
                 || viewer.hasPermission("adminutilz.admin");
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+        gui.border(items, THEME, SIZE);
 
         Player owner = Bukkit.getPlayer(record.ownerUuid());
         String ownerName = owner != null ? owner.getName() : record.ownerName();
@@ -33,13 +34,13 @@ public final class GraveActionsGui {
                 "World: " + record.world(),
                 "Items: " + record.items().size() + " | XP: " + record.experience(),
                 "Claimed: " + record.claimed()};
-        items.put(4, owner != null
+        items.put(GuiLayout.HUB_HEADER_SLOT, owner != null
                 ? gui.head(owner, "Grave of " + ownerName, infoLore)
-                : gui.item(Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Grave of " + ownerName, infoLore));
+                : gui.item(THEME, Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Grave of " + ownerName, infoLore));
 
         int actionSlot = 19;
         if (canAct && !record.claimed()) {
-            items.put(actionSlot, gui.item(Material.ENDER_PEARL, NamedTextColor.AQUA, "Teleport",
+            items.put(actionSlot, gui.primaryItem(THEME, Material.ENDER_PEARL, "Teleport",
                 "Teleport to this grave"));
             actions.put(actionSlot, p -> {
                 var world = Bukkit.getWorld(record.world());
@@ -50,39 +51,39 @@ public final class GraveActionsGui {
                 }
             });
             actionSlot += 2;
-            items.put(actionSlot, gui.item(Material.CHEST, NamedTextColor.GREEN, "Claim Items",
+            items.put(actionSlot, gui.successItem(THEME, Material.CHEST, "Claim Items",
                 "Take the grave contents"));
-            actions.put(actionSlot, p -> {
-                p.closeInventory();
-                if (manager != null) {
-                    manager.claim(p, session);
-                }
-            });
+            actions.put(actionSlot, p -> gui.confirm(p, "Claim Grave Items?",
+                "Take the contents of " + ownerName + "'s grave?",
+                () -> {
+                    p.closeInventory();
+                    if (manager != null) {
+                        manager.claim(p, session);
+                    }
+                },
+                () -> open(gui, p, session)));
             actionSlot += 2;
         }
 
         if (canAct && record.claimed() && manager != null
                 && gui.core().moduleConfig("graves").getBoolean("restore.enabled", true)) {
-            items.put(actionSlot, gui.item(Material.WRITABLE_BOOK, NamedTextColor.YELLOW, "Restore",
+            items.put(actionSlot, gui.primaryItem(THEME, Material.WRITABLE_BOOK, "Restore",
                 "Re-create grave contents remotely"));
-            actions.put(actionSlot, p -> {
-                p.closeInventory();
-                manager.restore(p, record);
-            });
+            actions.put(actionSlot, p -> gui.confirm(p, "Restore Grave?",
+                "Re-create " + ownerName + "'s grave contents remotely?",
+                () -> {
+                    p.closeInventory();
+                    manager.restore(p, record);
+                },
+                () -> open(gui, p, session)));
         }
 
-        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
-                "Return to grave list"));
-        actions.put(45, p -> GravesGui.open(gui, p, 0));
+        // Navigation bar
+        gui.navBar(items, actions, SIZE,
+                p -> GravesGui.open(gui, p, 0),
+                p -> open(gui, p, session));
 
-        items.put(48, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
-                "Reload this menu"));
-        actions.put(48, p -> open(gui, p, session));
-
-        items.put(50, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
-        actions.put(50, Player::closeInventory);
-
-        gui.fillEmpty(items, SIZE, 45, 48, 50);
+        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Grave: " + ownerName, SIZE, items, actions);
     }
 }

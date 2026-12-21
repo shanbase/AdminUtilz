@@ -15,9 +15,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class PlayersGui {
-    private static final int SIZE = 54;
-    private static final int PER_PAGE = 36;
-    private static final int CONTENT_START = 9;
+    private static final GuiTheme THEME = GuiTheme.PLAYERS;
+    private static final int SIZE = GuiLayout.LIST_SIZE;
+    private static final int PER_PAGE = GuiLayout.LIST_PER_PAGE;
+    private static final int CONTENT_START = GuiLayout.LIST_CONTENT_START;
 
     private PlayersGui() {
     }
@@ -49,7 +50,7 @@ public final class PlayersGui {
         StaffSuiteModule suite = gui.plugin().module("staff-suite") instanceof StaffSuiteModule s ? s : null;
         boolean suiteEnabled = suite != null && gui.core().moduleEnabled("staff-suite");
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+        gui.border(items, THEME, SIZE);
 
         int slot = CONTENT_START;
         for (int i = currentPage * PER_PAGE; i < Math.min(players.size(), (currentPage + 1) * PER_PAGE); i++) {
@@ -95,46 +96,56 @@ public final class PlayersGui {
             slot++;
         }
 
-        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
-                "Return to main menu"));
-        actions.put(45, p -> MainMenuGui.open(gui, p));
+        // Empty state
+        if (players.isEmpty()) {
+            items.put(22, gui.infoItem(THEME, Material.BARRIER, "No players online",
+                    "No players match your filter" + (filter.isEmpty() ? "" : ": " + filter)));
+        }
 
-        items.put(46, gui.item(Material.NAME_TAG, NamedTextColor.AQUA, "Search",
+        // Navigation bar - list style
+        items.put(GuiLayout.LIST_BACK, gui.navItem(THEME, Material.ARROW, "Back", THEME.warning,
+                "Return to main menu"));
+        actions.put(GuiLayout.LIST_BACK, p -> MainMenuGui.open(gui, p));
+
+        items.put(GuiLayout.LIST_SEARCH, gui.primaryItem(THEME, Material.NAME_TAG, "Search",
                 filter.isEmpty() ? "Filter players by name" : "Filter: " + filter,
                 "Click to type a new search"));
-        actions.put(46, p -> gui.openInput(p, "Search Players", "player name",
+        actions.put(GuiLayout.LIST_SEARCH, p -> gui.openInput(p, "Search Players", "player name",
                 q -> PlayersGui.open(gui, p, 0, q)));
 
         if (!filter.isEmpty()) {
-            items.put(47, gui.item(Material.BARRIER, NamedTextColor.RED, "Clear Filter",
+            items.put(GuiLayout.LIST_CLEAR, gui.dangerItem(THEME, Material.BARRIER, "Clear Filter",
                     "Show all players again"));
-            actions.put(47, p -> open(gui, p, 0, ""));
+            actions.put(GuiLayout.LIST_CLEAR, p -> open(gui, p, 0, ""));
         }
 
-        items.put(48, gui.item(Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Players",
+        items.put(GuiLayout.LIST_PAGE_LABEL, gui.item(THEME, Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Players",
                 players.size() + " online",
                 "Page " + (currentPage + 1) + "/" + pages));
 
-        items.put(49, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
+        items.put(GuiLayout.LIST_PREV, gui.navItem(THEME, Material.ARROW, "Previous Page", THEME.primary,
                 currentPage > 0 ? "Go to page " + currentPage : "No previous page"));
         if (currentPage > 0) {
-            actions.put(49, p -> open(gui, p, currentPage - 1, currentQuery));
+            actions.put(GuiLayout.LIST_PREV, p -> open(gui, p, currentPage - 1, currentQuery));
         }
 
-        items.put(50, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
+        items.put(GuiLayout.LIST_NEXT, gui.navItem(THEME, Material.ARROW, "Next Page", THEME.primary,
                 currentPage < pages - 1 ? "Go to page " + (currentPage + 2) : "No next page"));
         if (currentPage < pages - 1) {
-            actions.put(50, p -> open(gui, p, currentPage + 1, currentQuery));
+            actions.put(GuiLayout.LIST_NEXT, p -> open(gui, p, currentPage + 1, currentQuery));
         }
 
-        items.put(52, gui.item(Material.NETHER_STAR, NamedTextColor.AQUA, "Staff Panel",
+        items.put(GuiLayout.LIST_PLAYERS, gui.primaryItem(THEME, Material.NETHER_STAR, "Staff Panel",
                 "Open the staff control panel"));
-        actions.put(52, p -> StaffPanelGui.open(gui, p));
+        actions.put(GuiLayout.LIST_PLAYERS, p -> StaffPanelGui.open(gui, p));
 
-        items.put(53, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
-        actions.put(53, Player::closeInventory);
+        items.put(GuiLayout.LIST_CLOSE, gui.navItem(THEME, Material.BARRIER, "Close", THEME.danger));
+        actions.put(GuiLayout.LIST_CLOSE, Player::closeInventory);
 
-        gui.fillEmpty(items, SIZE, 45, 46, 47, 48, 49, 50, 52, 53);
+        gui.fillEmpty(items, SIZE,
+                GuiLayout.LIST_BACK, GuiLayout.LIST_SEARCH, GuiLayout.LIST_CLEAR,
+                GuiLayout.LIST_PAGE_LABEL, GuiLayout.LIST_PREV, GuiLayout.LIST_NEXT,
+                GuiLayout.LIST_PLAYERS, GuiLayout.LIST_CLOSE);
         String title = "Players (" + players.size() + ") - Page " + (currentPage + 1) + "/" + pages;
         if (!filter.isEmpty()) {
             title += " | " + filter;

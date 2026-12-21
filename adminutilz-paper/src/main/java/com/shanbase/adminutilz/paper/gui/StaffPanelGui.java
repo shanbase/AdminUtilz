@@ -14,7 +14,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class StaffPanelGui {
-    private static final int SIZE = 54;
+    private static final GuiTheme THEME = GuiTheme.STAFF;
+    private static final int SIZE = GuiLayout.HUB_SIZE;
 
     private StaffPanelGui() {
     }
@@ -26,24 +27,25 @@ public final class StaffPanelGui {
         boolean inStaff = staffQuery != null && staffQuery.isStaffMode(viewer.getUniqueId());
         UtilitiesModule util = gui.plugin().module("utilities") instanceof UtilitiesModule m ? m : null;
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+        gui.border(items, THEME, SIZE);
 
         double tps = Bukkit.getTPS().length > 0 ? Bukkit.getTPS()[0] : 20.0;
-        items.put(4, gui.head(viewer, viewer.getName() + (inStaff ? " (Staff)" : ""),
+        items.put(GuiLayout.HUB_HEADER_SLOT, gui.head(viewer, viewer.getName() + (inStaff ? " §7(Staff)" : ""),
                 "Profile: " + (inStaff ? "staff" : "player"),
                 "Ping: " + viewer.getPing() + "ms",
                 "Server: " + Bukkit.getOnlinePlayers().size() + " online | TPS: "
                         + String.format(java.util.Locale.ROOT, "%.1f", tps)));
         if (inStaff) {
-            gui.glow(items.get(4));
+            gui.glow(items.get(GuiLayout.HUB_HEADER_SLOT));
         }
 
-        gui.putHeader(items, 9, "Self");
-        items.put(11, gui.item(inStaff ? Material.GOLDEN_CHESTPLATE : Material.CHAINMAIL_CHESTPLATE,
+        // Self section
+        gui.putHeader(items, THEME, GuiLayout.HUB_CATEGORY_ROW, "Self");
+        items.put(GuiLayout.HUB_CATEGORY_1, gui.item(inStaff ? Material.GOLDEN_CHESTPLATE : Material.CHAINMAIL_CHESTPLATE,
                 inStaff ? NamedTextColor.GREEN : NamedTextColor.AQUA,
                 inStaff ? "Exit Staff Mode" : "Enter Staff Mode",
                 inStaff ? "Return to your player profile" : "Swap to your staff profile"));
-        actions.put(11, p -> {
+        actions.put(GuiLayout.HUB_CATEGORY_1, p -> {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"staff"});
         });
@@ -53,72 +55,74 @@ public final class StaffPanelGui {
         if (suiteEnabled && suite.vanish() != null
                 && gui.core().moduleConfig("staff-suite").getBoolean("vanish.enabled", true)) {
             boolean vanished = suite.vanish().isVanished(viewer.getUniqueId());
-            items.put(13, gui.item(Material.ENDER_EYE,
+            items.put(GuiLayout.HUB_CATEGORY_2, gui.item(Material.ENDER_EYE,
                     vanished ? NamedTextColor.GREEN : NamedTextColor.AQUA,
                     vanished ? "Unvanish" : "Vanish",
                     vanished ? "Become visible again" : "Hide from players"));
-            actions.put(13, p -> {
+            actions.put(GuiLayout.HUB_CATEGORY_2, p -> {
                 p.closeInventory();
                 gui.core().commands().dispatch(p, new String[]{"vanish"});
             });
         }
         if (util != null) {
             boolean muted = util.isMuted(viewer.getUniqueId());
-            items.put(15, gui.item(muted ? Material.LIME_DYE : Material.GRAY_DYE,
+            items.put(GuiLayout.HUB_CATEGORY_3, gui.item(THEME, muted ? Material.LIME_DYE : Material.GRAY_DYE,
                     muted ? NamedTextColor.GREEN : NamedTextColor.YELLOW, "Announcements",
                     muted ? "Unmute announcement messages" : "Mute announcement messages for yourself"));
-            actions.put(15, p -> {
+            actions.put(GuiLayout.HUB_CATEGORY_3, p -> {
                 util.toggleMuted(p.getUniqueId());
                 open(gui, p);
             });
         }
-        items.put(17, gui.item(Material.COMPASS, NamedTextColor.AQUA, "Random Spectate",
+        items.put(GuiLayout.HUB_CATEGORY_4, gui.primaryItem(THEME, Material.COMPASS, "Random Spectate",
                 "Spectate a random online player"));
-        actions.put(17, p -> {
+        actions.put(GuiLayout.HUB_CATEGORY_4, p -> {
             p.closeInventory();
             gui.plugin().spectate().random(p);
         });
 
-        gui.putHeader(items, 18, "Server");
+        // Server section
+        gui.putHeader(items, THEME, GuiLayout.HUB_QUICK_ROW, "Server");
         PanicModule panic = gui.plugin().module("panic") instanceof PanicModule m ? m : null;
         if (panic != null && gui.core().moduleEnabled("panic")) {
-            items.put(20, gui.item(Material.TNT, NamedTextColor.RED, "Panic Mode",
+            items.put(GuiLayout.HUB_QUICK_1, gui.item(THEME, Material.TNT, NamedTextColor.RED, "Panic Mode",
                     "Toggle server lockdown"));
-            actions.put(20, p -> {
+            actions.put(GuiLayout.HUB_QUICK_1, p -> {
                 p.closeInventory();
                 gui.core().commands().dispatch(p, new String[]{"panic"});
             });
         }
-        items.put(22, gui.item(Material.HOPPER, NamedTextColor.YELLOW, "Clear Drops",
+        items.put(22, gui.warningItem(THEME, Material.HOPPER, "Clear Drops",
                 "Remove all dropped items"));
         actions.put(22, p -> {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"cleardrops"});
         });
-        items.put(24, gui.item(Material.WRITABLE_BOOK, NamedTextColor.AQUA, "New Announcement",
+        items.put(24, gui.primaryItem(THEME, Material.WRITABLE_BOOK, "New Announcement",
                 "Guided announcement broadcast",
                 "Pick type, duration, and text"));
         actions.put(24, p -> AnnounceWizardGui.open(gui, p, q -> StaffPanelGui.open(gui, q)));
         if (gui.plugin().module("graves") != null && gui.core().moduleEnabled("graves")) {
-            items.put(26, gui.item(Material.SKELETON_SKULL, NamedTextColor.YELLOW, "Graves",
+            items.put(26, gui.primaryItem(THEME, Material.SKELETON_SKULL, "Graves",
                     "Browse all player graves"));
             actions.put(26, p -> com.shanbase.adminutilz.paper.gui.GravesGui.open(gui, p, 0));
         }
 
-        gui.putHeader(items, 27, "Info & Tools");
-        items.put(29, gui.item(Material.REDSTONE, NamedTextColor.YELLOW, "Module Status",
+        // Info & Tools section
+        gui.putHeader(items, THEME, GuiLayout.HUB_STATUS_ROW, "Info & Tools");
+        items.put(GuiLayout.HUB_STATUS_1, gui.primaryItem(THEME, Material.REDSTONE, "Module Status",
                 "Show enabled modules in chat"));
-        actions.put(29, p -> {
+        actions.put(GuiLayout.HUB_STATUS_1, p -> {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"modules", "status"});
         });
-        items.put(31, gui.item(Material.CHEST, NamedTextColor.YELLOW, "Storage Status",
+        items.put(31, gui.primaryItem(THEME, Material.CHEST, "Storage Status",
                 "Show storage backend info"));
         actions.put(31, p -> {
             p.closeInventory();
             gui.core().commands().dispatch(p, new String[]{"storage", "status"});
         });
-        items.put(33, gui.item(Material.BOOK, NamedTextColor.AQUA, "Rule Book",
+        items.put(33, gui.primaryItem(THEME, Material.BOOK, "Rule Book",
                 "Give yourself the rule book"));
         actions.put(33, p -> {
             if (util != null && util.ruleBook() != null) {
@@ -128,11 +132,12 @@ public final class StaffPanelGui {
             }
         });
 
-        gui.putHeader(items, 36, "Navigation");
-        items.put(38, gui.item(Material.ENDER_PEARL, NamedTextColor.AQUA, "Player Manager",
+        // Navigation section
+        gui.putHeader(items, THEME, 36, "Navigation");
+        items.put(38, gui.primaryItem(THEME, Material.ENDER_PEARL, "Player Manager",
                 "Browse online players and run actions"));
         actions.put(38, p -> PlayersGui.open(gui, p, 0));
-        items.put(40, gui.item(Material.PLAYER_HEAD, NamedTextColor.AQUA, "Lookup Player",
+        items.put(40, gui.primaryItem(THEME, Material.PLAYER_HEAD, "Lookup Player",
                 "IP history and alt lookup by name"));
         actions.put(40, p -> gui.openInput(p, "Lookup Player", "player name or IP",
                 q -> {
@@ -141,16 +146,12 @@ public final class StaffPanelGui {
                     }
                 }));
 
-        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
-                "Return to main menu"));
-        actions.put(45, p -> MainMenuGui.open(gui, p));
-        items.put(48, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
-                "Reload this panel"));
-        actions.put(48, p -> open(gui, p));
-        items.put(50, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
-        actions.put(50, Player::closeInventory);
+        // Navigation bar
+        gui.navBar(items, actions, SIZE,
+                p -> MainMenuGui.open(gui, p),
+                p -> open(gui, p));
 
-        gui.fillEmpty(items, SIZE, 45, 48, 50);
+        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_54, GuiLayout.NAV_REFRESH_54, GuiLayout.NAV_CLOSE_54);
         gui.open(viewer, "Staff Panel", SIZE, items, actions);
     }
 }

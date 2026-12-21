@@ -10,7 +10,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class GamemodeGui {
-    private static final int SIZE = 36;
+    private static final GuiTheme THEME = GuiTheme.ACTIONS;
+    private static final int SIZE = GuiLayout.SUBMENU_SIZE;
 
     private GamemodeGui() {
     }
@@ -19,9 +20,9 @@ public final class GamemodeGui {
         Map<Integer, ItemStack> items = new HashMap<>();
         Map<Integer, java.util.function.Consumer<Player>> actions = new HashMap<>();
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+        gui.border(items, THEME, SIZE);
 
-        items.put(13, gui.item(Material.IRON_SWORD, NamedTextColor.YELLOW, "Gamemode",
+        items.put(GuiLayout.SUBMENU_HEADER, gui.primaryItem(THEME, Material.IRON_SWORD, "Gamemode",
                 "Change " + target.getName() + "'s gamemode"));
 
         add(items, actions, gui, 19, Material.GRASS_BLOCK, "Survival",
@@ -33,23 +34,20 @@ public final class GamemodeGui {
         add(items, actions, gui, 25, Material.MAP, "Adventure",
                 "Set " + target.getName() + " to adventure", GameMode.ADVENTURE, target);
 
-        items.put(27, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
-                "Return to " + target.getName() + "'s menu"));
-        actions.put(27, p -> PlayerActionsGui.open(gui, p, target));
-        items.put(31, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
-                "Reload this menu"));
-        actions.put(31, p -> open(gui, p, target));
-        items.put(34, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
-        actions.put(34, Player::closeInventory);
+        // Navigation bar
+        gui.navBar(items, actions, SIZE,
+                p -> PlayerActionsGui.open(gui, p, target),
+                p -> open(gui, p, target));
 
-        gui.fillEmpty(items, SIZE, 27, 31, 34);
+        gui.fillEmpty(items, SIZE, GuiLayout.NAV_BACK_36, GuiLayout.NAV_REFRESH_36, GuiLayout.NAV_CLOSE_36);
         gui.open(viewer, "Gamemode: " + target.getName(), SIZE, items, actions);
     }
 
     private static void add(Map<Integer, ItemStack> items,
             Map<Integer, java.util.function.Consumer<Player>> actions, GuiEngine gui,
             int slot, Material material, String name, String lore, GameMode mode, Player target) {
-        items.put(slot, gui.item(material, NamedTextColor.AQUA, name,
+        boolean current = target.getGameMode() == mode;
+        items.put(slot, gui.item(THEME, material, current ? NamedTextColor.GREEN : NamedTextColor.AQUA, name,
                 lore, "Current: " + target.getGameMode().name()));
         actions.put(slot, p -> {
             target.setGameMode(mode);
