@@ -8,7 +8,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -39,6 +38,8 @@ public final class GravesGui {
         Map<Integer, ItemStack> items = new HashMap<>();
         Map<Integer, java.util.function.Consumer<Player>> actions = new HashMap<>();
         long now = System.currentTimeMillis();
+
+        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
 
         int slot = CONTENT_START;
         for (int i = currentPage * PER_PAGE; i < Math.min(graves.size(), (currentPage + 1) * PER_PAGE); i++) {
@@ -74,26 +75,33 @@ public final class GravesGui {
             slot++;
         }
 
-        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
+        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
+                "Return to main menu"));
+        actions.put(45, p -> MainMenuGui.open(gui, p));
+
+        items.put(48, gui.item(Material.CHEST, NamedTextColor.YELLOW, "Graves",
+                graves.size() + " total", "Page " + (currentPage + 1) + "/" + pages));
+
+        items.put(49, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
                 currentPage > 0 ? "Go to page " + currentPage : "No previous page"));
         if (currentPage > 0) {
-            actions.put(45, p -> open(gui, p, currentPage - 1));
+            actions.put(49, p -> open(gui, p, currentPage - 1));
         }
-        items.put(49, gui.item(Material.CHEST, NamedTextColor.YELLOW, "Graves",
-                graves.size() + " total", "Page " + (currentPage + 1) + "/" + pages));
-        items.put(51, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
+
+        items.put(50, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
                 currentPage < pages - 1 ? "Go to page " + (currentPage + 2) : "No next page"));
         if (currentPage < pages - 1) {
-            actions.put(51, p -> open(gui, p, currentPage + 1));
+            actions.put(50, p -> open(gui, p, currentPage + 1));
         }
+
+        items.put(52, gui.item(Material.COMPASS, NamedTextColor.AQUA, "Player List",
+                "Back to online players"));
+        actions.put(52, p -> PlayersGui.open(gui, p, 0));
+
         items.put(53, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
         actions.put(53, Player::closeInventory);
-        items.put(47, gui.item(Material.COMPASS, NamedTextColor.AQUA, "Player List",
-                "Back to online players"));
-        actions.put(47, p -> PlayersGui.open(gui, p, 0));
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
-        gui.fillEmpty(items, SIZE, 45, 46, 47, 48, 49, 50, 51, 52, 53);
+        gui.fillEmpty(items, SIZE, 45, 48, 49, 50, 52, 53);
         gui.open(viewer, "Graves (" + graves.size() + ") - Page " + (currentPage + 1) + "/" + pages,
                 SIZE, items, actions);
     }

@@ -2,9 +2,7 @@ package com.shanbase.adminutilz.paper.gui;
 
 import com.shanbase.adminutilz.api.integration.CombatTagQuery;
 import com.shanbase.adminutilz.api.integration.StaffModeQuery;
-import com.shanbase.adminutilz.modules.staffsuite.FreezeManager;
 import com.shanbase.adminutilz.modules.staffsuite.StaffSuiteModule;
-import com.shanbase.adminutilz.modules.staffsuite.VanishManager;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -51,6 +49,8 @@ public final class PlayersGui {
         StaffSuiteModule suite = gui.plugin().module("staff-suite") instanceof StaffSuiteModule s ? s : null;
         boolean suiteEnabled = suite != null && gui.core().moduleEnabled("staff-suite");
 
+        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+
         int slot = CONTENT_START;
         for (int i = currentPage * PER_PAGE; i < Math.min(players.size(), (currentPage + 1) * PER_PAGE); i++) {
             Player target = players.get(i);
@@ -95,28 +95,15 @@ public final class PlayersGui {
             slot++;
         }
 
-        items.put(45, gui.item(Material.NAME_TAG, NamedTextColor.AQUA, "Search",
-                filter.isEmpty() ? "Filter players by name" : "Current filter: " + filter,
+        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
+                "Return to main menu"));
+        actions.put(45, p -> MainMenuGui.open(gui, p));
+
+        items.put(46, gui.item(Material.NAME_TAG, NamedTextColor.AQUA, "Search",
+                filter.isEmpty() ? "Filter players by name" : "Filter: " + filter,
                 "Click to type a new search"));
-        actions.put(45, p -> gui.openInput(p, "Search Players", "player name",
+        actions.put(46, p -> gui.openInput(p, "Search Players", "player name",
                 q -> PlayersGui.open(gui, p, 0, q)));
-
-        items.put(46, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
-                currentPage > 0 ? "Go to page " + currentPage : "No previous page"));
-        if (currentPage > 0) {
-            actions.put(46, p -> open(gui, p, currentPage - 1, currentQuery));
-        }
-
-        items.put(48, gui.item(Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Players",
-                players.size() + " online",
-                "Page " + (currentPage + 1) + "/" + pages,
-                filter.isEmpty() ? "No filter" : "Filter: " + filter));
-
-        items.put(50, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
-                currentPage < pages - 1 ? "Go to page " + (currentPage + 2) : "No next page"));
-        if (currentPage < pages - 1) {
-            actions.put(50, p -> open(gui, p, currentPage + 1, currentQuery));
-        }
 
         if (!filter.isEmpty()) {
             items.put(47, gui.item(Material.BARRIER, NamedTextColor.RED, "Clear Filter",
@@ -124,9 +111,22 @@ public final class PlayersGui {
             actions.put(47, p -> open(gui, p, 0, ""));
         }
 
-        items.put(51, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Main Menu",
-                "Return to the AdminUtilz menu"));
-        actions.put(51, p -> MainMenuGui.open(gui, p));
+        items.put(48, gui.item(Material.PLAYER_HEAD, NamedTextColor.YELLOW, "Players",
+                players.size() + " online",
+                "Page " + (currentPage + 1) + "/" + pages));
+
+        items.put(49, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Previous Page",
+                currentPage > 0 ? "Go to page " + currentPage : "No previous page"));
+        if (currentPage > 0) {
+            actions.put(49, p -> open(gui, p, currentPage - 1, currentQuery));
+        }
+
+        items.put(50, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Next Page",
+                currentPage < pages - 1 ? "Go to page " + (currentPage + 2) : "No next page"));
+        if (currentPage < pages - 1) {
+            actions.put(50, p -> open(gui, p, currentPage + 1, currentQuery));
+        }
+
         items.put(52, gui.item(Material.NETHER_STAR, NamedTextColor.AQUA, "Staff Panel",
                 "Open the staff control panel"));
         actions.put(52, p -> StaffPanelGui.open(gui, p));
@@ -134,8 +134,7 @@ public final class PlayersGui {
         items.put(53, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
         actions.put(53, Player::closeInventory);
 
-        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
-        gui.fillEmpty(items, SIZE, 45, 46, 47, 48, 49, 50, 51, 52, 53);
+        gui.fillEmpty(items, SIZE, 45, 46, 47, 48, 49, 50, 52, 53);
         String title = "Players (" + players.size() + ") - Page " + (currentPage + 1) + "/" + pages;
         if (!filter.isEmpty()) {
             title += " | " + filter;

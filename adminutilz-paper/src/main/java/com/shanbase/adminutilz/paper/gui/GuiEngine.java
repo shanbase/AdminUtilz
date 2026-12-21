@@ -217,7 +217,14 @@ public class GuiEngine implements Listener {
     public void openBookInput(Player viewer, String title, Consumer<String> callback) {
         bookCallbacks.put(viewer.getUniqueId(), callback);
         ItemStack book = new ItemStack(Material.WRITABLE_BOOK);
-        viewer.openBook(book);
+        org.bukkit.inventory.meta.WritableBookMeta meta = (org.bukkit.inventory.meta.WritableBookMeta) book.getItemMeta();
+        if (meta != null) {
+            meta.addPage("");
+            book.setItemMeta(meta);
+        }
+        viewer.getInventory().setItemInMainHand(book);
+        viewer.closeInventory();
+        viewer.sendMessage(Component.text("Right-click the book in your hand to write, then save and close to submit.", NamedTextColor.YELLOW));
     }
 
     @EventHandler
@@ -226,15 +233,23 @@ public class GuiEngine implements Listener {
         if (callback == null) {
             return;
         }
-        if (!(event.getNewBookMeta() instanceof org.bukkit.inventory.meta.WritableBookMeta meta)) {
-            return;
+        org.bukkit.inventory.meta.WritableBookMeta meta = event.getNewBookMeta();
+        StringBuilder text = new StringBuilder();
+        List<String> pages = meta.getPages();
+        for (String page : pages) {
+            if (page != null && !page.isBlank()) {
+                if (text.length() > 0) {
+                    text.append("\n");
+                }
+                text.append(page);
+            }
         }
-        String text = String.join("\n", meta.getPages()).trim();
-        if (text.isBlank()) {
+        String finalText = text.toString().trim();
+        if (finalText.isBlank()) {
             event.getPlayer().sendMessage(Component.text("Book was empty - cancelled.", NamedTextColor.RED));
             return;
         }
-        Bukkit.getScheduler().runTask(plugin, () -> callback.accept(text));
+        Bukkit.getScheduler().runTask(plugin, () -> callback.accept(finalText));
     }
 
     @EventHandler
@@ -242,6 +257,14 @@ public class GuiEngine implements Listener {
         bookCallbacks.remove(event.getPlayer().getUniqueId());
     }
 
+    @EventHandler
+    public void onInventoryClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (event.getInventory().getHolder() instanceof InputHolder input) {
+            input.inventory = null;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
     @EventHandler
     public void onPrepareAnvil(org.bukkit.event.inventory.PrepareAnvilEvent event) {
         if (!(event.getInventory().getHolder() instanceof InputHolder)) {
@@ -255,7 +278,15 @@ public class GuiEngine implements Listener {
         ItemStack result = new ItemStack(Material.PAPER);
         ItemMeta meta = result.getItemMeta();
         if (meta != null) {
-            String text = inputText(input);
+            String text = null;
+            try {
+                text = event.getInventory().getRenameText();
+            } catch (Exception e) {
+                text = null;
+            }
+            if (text == null || text.isBlank()) {
+                text = inputText(input);
+            }
             meta.displayName(Component.text(text.isEmpty() ? "Submit" : text)
                     .color(NamedTextColor.GREEN));
             meta.lore(List.of(Component.text("Click to submit").color(NamedTextColor.GRAY)));
@@ -272,13 +303,28 @@ public class GuiEngine implements Listener {
                 return;
             }
             ItemStack input = event.getInventory().getItem(0);
-            String text = input == null ? "" : inputText(input);
+            String renameText = null;
+            Inventory top = event.getView().getTopInventory();
+            if (top instanceof org.bukkit.inventory.AnvilInventory anvil) {
+                try {
+                    renameText = anvil.getRenameText();
+                } catch (Exception e) {
+                    renameText = null;
+                }
+            }
+            String text;
+            if (renameText != null && !renameText.isBlank()) {
+                text = renameText;
+            } else {
+                text = input == null ? "" : inputText(input);
+            }
             if (text.isBlank()) {
                 return;
             }
+            final String finalText = text.trim();
             Bukkit.getScheduler().runTask(plugin, () -> {
                 player.closeInventory();
-                holder.callback.accept(text.trim());
+                holder.callback.accept(finalText);
             });
             return;
         }

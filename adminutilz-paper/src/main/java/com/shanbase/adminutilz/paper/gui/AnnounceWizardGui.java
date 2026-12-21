@@ -13,6 +13,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public final class AnnounceWizardGui {
+    private static final int SIZE = 54;
+
     private AnnounceWizardGui() {
     }
 
@@ -37,40 +39,51 @@ public final class AnnounceWizardGui {
         Map<Integer, ItemStack> items = new HashMap<>();
         Map<Integer, Consumer<Player>> actions = new HashMap<>();
 
-        items.put(4, gui.item(Material.PAPER, NamedTextColor.YELLOW, "New Announcement",
-                "Step 1 of 3: choose how it is delivered",
+        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+
+        items.put(4, gui.item(Material.PAPER, NamedTextColor.YELLOW, "New Announcement - Step 1 of 3",
+                "Choose how it is delivered",
                 "Chat, title, action bar, or boss bar"));
 
-        addType(items, actions, gui, 20, Material.PAPER, "chat", "Chat",
-                "Send as a normal chat message", "Supports MiniMessage & repeat timer", util, viewer, back);
-        addType(items, actions, gui, 21, Material.NAME_TAG, "title", "Title",
-                "Big title across the screen", "Fades in, holds, fades out", util, viewer, back);
-        addType(items, actions, gui, 23, Material.FEATHER, "actionbar", "Action Bar",
-                "Text above the hotbar", "Brief, non-intrusive display", util, viewer, back);
-        addType(items, actions, gui, 24, Material.BLAZE_POWDER, "bossbar", "Boss Bar",
-                "Progress bar at the top of the screen", "Stays for the chosen duration", util, viewer, back);
+        items.put(20, gui.item(Material.PAPER, NamedTextColor.AQUA, "Chat",
+                "Send as a normal chat message",
+                "Supports MiniMessage & repeat timer"));
+        actions.put(20, p -> durationPage(gui, p, util, back, "chat"));
 
-        items.put(26, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
+        items.put(22, gui.item(Material.NAME_TAG, NamedTextColor.AQUA, "Title",
+                "Big title across the screen",
+                "Fades in, holds, fades out"));
+        actions.put(22, p -> durationPage(gui, p, util, back, "title"));
+
+        items.put(24, gui.item(Material.FEATHER, NamedTextColor.AQUA, "Action Bar",
+                "Text above the hotbar",
+                "Brief, non-intrusive display"));
+        actions.put(24, p -> durationPage(gui, p, util, back, "actionbar"));
+
+        items.put(26, gui.item(Material.BLAZE_POWDER, NamedTextColor.AQUA, "Boss Bar",
+                "Progress bar at the top of the screen",
+                "Stays for the chosen duration"));
+        actions.put(26, p -> durationPage(gui, p, util, back, "bossbar"));
+
+        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
                 "Return to previous menu"));
-        actions.put(26, back);
+        actions.put(45, back);
+        items.put(48, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
+                "Reload this page"));
+        actions.put(48, p -> typePage(gui, p, util, back));
+        items.put(50, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
+        actions.put(50, Player::closeInventory);
 
-        gui.border(items, 27, Material.GRAY_STAINED_GLASS_PANE);
-        gui.fillEmpty(items, 27);
-        gui.open(viewer, "Announcement - Choose Type", 27, items, actions);
-    }
-
-    private static void addType(Map<Integer, ItemStack> items,
-            Map<Integer, Consumer<Player>> actions, GuiEngine gui, int slot, Material material,
-            String mode, String name, String lore1, String lore2,
-            UtilitiesModule util, Player viewer, Consumer<Player> back) {
-        items.put(slot, gui.item(material, NamedTextColor.AQUA, name, lore1, lore2));
-        actions.put(slot, p -> durationPage(gui, p, util, back, mode));
+        gui.fillEmpty(items, SIZE, 45, 48, 50);
+        gui.open(viewer, "Announcement - Choose Type", SIZE, items, actions);
     }
 
     private static void durationPage(GuiEngine gui, Player viewer, UtilitiesModule util,
             Consumer<Player> back, String mode) {
         Map<Integer, ItemStack> items = new HashMap<>();
         Map<Integer, Consumer<Player>> actions = new HashMap<>();
+
+        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
 
         String modeLabel = switch (mode) {
             case "title" -> "Title";
@@ -79,22 +92,39 @@ public final class AnnounceWizardGui {
             default -> "Chat";
         };
         items.put(4, gui.item(Material.CLOCK, NamedTextColor.YELLOW,
-                "Announcement - " + modeLabel,
-                "Step 2 of 3: choose duration",
+                "Announcement - " + modeLabel + " - Step 2 of 3",
+                "Choose duration",
                 mode.equals("chat") ? "Chat repeats for the chosen time"
                         : mode.equals("bossbar") ? "Boss bar stays for the chosen time"
                         : "Shown once (titles/action bars are momentary)"));
 
-        addDuration(items, actions, gui, 20, "once", "Once", "Send a single time, no repeat", mode, util, viewer, back);
-        addDuration(items, actions, gui, 21, "5", "5 Seconds", "Short repeat / display", mode, util, viewer, back);
-        addDuration(items, actions, gui, 22, "10", "10 Seconds", "Medium repeat / display", mode, util, viewer, back);
-        addDuration(items, actions, gui, 23, "15", "15 Seconds", "Longer repeat / display", mode, util, viewer, back);
-        addDuration(items, actions, gui, 24, "30", "30 Seconds", "Maximum repeat / display", mode, util, viewer, back);
+        items.put(20, gui.item(Material.BARRIER, NamedTextColor.AQUA, "Once",
+                "Send a single time, no repeat"));
+        actions.put(20, p -> {
+            int ticks = mode.equals("bossbar") ? 100 : -1;
+            textMethodPage(gui, p, util, back, mode, ticks);
+        });
 
-        items.put(31, gui.item(Material.ANVIL, NamedTextColor.GOLD, "Custom",
+        items.put(21, gui.item(Material.CLOCK, NamedTextColor.AQUA, "5 Seconds",
+                "Short repeat / display"));
+        actions.put(21, p -> textMethodPage(gui, p, util, back, mode, 100));
+
+        items.put(22, gui.item(Material.CLOCK, NamedTextColor.AQUA, "10 Seconds",
+                "Medium repeat / display"));
+        actions.put(22, p -> textMethodPage(gui, p, util, back, mode, 200));
+
+        items.put(23, gui.item(Material.CLOCK, NamedTextColor.AQUA, "15 Seconds",
+                "Longer repeat / display"));
+        actions.put(23, p -> textMethodPage(gui, p, util, back, mode, 300));
+
+        items.put(24, gui.item(Material.CLOCK, NamedTextColor.AQUA, "30 Seconds",
+                "Maximum repeat / display"));
+        actions.put(24, p -> textMethodPage(gui, p, util, back, mode, 600));
+
+        items.put(29, gui.item(Material.ANVIL, NamedTextColor.GOLD, "Custom Duration",
                 "Type a custom duration in seconds",
                 "Opens a text prompt"));
-        actions.put(31, p -> gui.openInput(p, "Custom Duration (seconds)", "e.g. 20",
+        actions.put(29, p -> gui.openInput(p, "Custom Duration (seconds)", "e.g. 20",
                 text -> {
                     try {
                         int seconds = Integer.parseInt(text.trim());
@@ -109,29 +139,17 @@ public final class AnnounceWizardGui {
                     }
                 }));
 
-        items.put(26, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
+        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
                 "Choose a different type"));
-        actions.put(26, p -> typePage(gui, p, util, back));
+        actions.put(45, p -> typePage(gui, p, util, back));
+        items.put(48, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
+                "Reload this page"));
+        actions.put(48, p -> durationPage(gui, p, util, back, mode));
+        items.put(50, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
+        actions.put(50, Player::closeInventory);
 
-        gui.border(items, 27, Material.GRAY_STAINED_GLASS_PANE);
-        gui.fillEmpty(items, 27);
-        gui.open(viewer, "Announcement - Duration (" + modeLabel + ")", 27, items, actions);
-    }
-
-    private static void addDuration(Map<Integer, ItemStack> items,
-            Map<Integer, Consumer<Player>> actions, GuiEngine gui, int slot, String key,
-            String name, String lore, String mode, UtilitiesModule util, Player viewer, Consumer<Player> back) {
-        Material mat = key.equals("once") ? Material.BARRIER : Material.CLOCK;
-        items.put(slot, gui.item(mat, NamedTextColor.AQUA, name, lore));
-        actions.put(slot, p -> {
-            int ticks;
-            if (key.equals("once")) {
-                ticks = mode.equals("bossbar") ? 100 : -1;
-            } else {
-                ticks = Integer.parseInt(key) * 20;
-            }
-            textMethodPage(gui, p, util, back, mode, ticks);
-        });
+        gui.fillEmpty(items, SIZE, 45, 48, 50);
+        gui.open(viewer, "Announcement - Duration (" + modeLabel + ")", SIZE, items, actions);
     }
 
     private static void textMethodPage(GuiEngine gui, Player viewer, UtilitiesModule util,
@@ -146,9 +164,11 @@ public final class AnnounceWizardGui {
         };
         String durationLabel = ticks < 0 ? "once" : (ticks / 20) + "s";
 
+        gui.border(items, SIZE, Material.GRAY_STAINED_GLASS_PANE);
+
         items.put(4, gui.item(Material.PAPER, NamedTextColor.YELLOW,
-                "Announcement - " + modeLabel + " (" + durationLabel + ")",
-                "Step 3 of 3: choose how to write the text"));
+                "Announcement - " + modeLabel + " (" + durationLabel + ") - Step 3 of 3",
+                "Choose how to write the text"));
 
         items.put(20, gui.item(Material.ANVIL, NamedTextColor.AQUA, "Anvil Input",
                 "Type the text in an anvil prompt",
@@ -156,19 +176,23 @@ public final class AnnounceWizardGui {
                 "After typing you can add more lines"));
         actions.put(20, p -> textPage(gui, p, util, back, mode, ticks));
 
-        items.put(22, gui.item(Material.WRITABLE_BOOK, NamedTextColor.GREEN, "Book & Quill",
+        items.put(24, gui.item(Material.WRITABLE_BOOK, NamedTextColor.GREEN, "Book & Quill",
                 "Write the announcement in a book",
                 "Full multi-line pages, up to ~1000 chars per page",
                 "Best for longer announcements"));
-        actions.put(22, p -> openBook(gui, p, util, back, mode, ticks));
+        actions.put(24, p -> openBook(gui, p, util, back, mode, ticks));
 
-        items.put(24, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
+        items.put(45, gui.item(Material.ARROW, NamedTextColor.YELLOW, "Back",
                 "Choose a different duration"));
-        actions.put(24, p -> durationPage(gui, p, util, back, mode));
+        actions.put(45, p -> durationPage(gui, p, util, back, mode));
+        items.put(48, gui.item(Material.SUNFLOWER, NamedTextColor.AQUA, "Refresh",
+                "Reload this page"));
+        actions.put(48, p -> textMethodPage(gui, p, util, back, mode, ticks));
+        items.put(50, gui.item(Material.BARRIER, NamedTextColor.RED, "Close"));
+        actions.put(50, Player::closeInventory);
 
-        gui.border(items, 27, Material.GRAY_STAINED_GLASS_PANE);
-        gui.fillEmpty(items, 27);
-        gui.open(viewer, "Announcement - Write Text (" + modeLabel + ")", 27, items, actions);
+        gui.fillEmpty(items, SIZE, 45, 48, 50);
+        gui.open(viewer, "Announcement - Write Text (" + modeLabel + ")", SIZE, items, actions);
     }
 
     private static void openBook(GuiEngine gui, Player viewer, UtilitiesModule util,
