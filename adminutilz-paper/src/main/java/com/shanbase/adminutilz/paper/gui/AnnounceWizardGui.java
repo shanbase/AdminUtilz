@@ -182,8 +182,12 @@ public final class AnnounceWizardGui {
 
     private static void openBook(GuiEngine gui, Player viewer, UtilitiesModule util,
             Consumer<Player> back, String mode, int ticks) {
-        gui.openBookInput(viewer, "Announcement", text -> sendPreview(gui, viewer, util, back, mode, ticks, text,
-                p -> openBook(gui, p, util, back, mode, ticks)));
+        gui.openBookInput(viewer, "Announcement", text -> {
+            // Remove the book from the player's hand after writing
+            viewer.getInventory().setItemInMainHand(null);
+            sendPreview(gui, viewer, util, back, mode, ticks, text,
+                p -> openBook(gui, p, util, back, mode, ticks));
+        });
     }
 
     private static void textPage(GuiEngine gui, Player viewer, UtilitiesModule util,

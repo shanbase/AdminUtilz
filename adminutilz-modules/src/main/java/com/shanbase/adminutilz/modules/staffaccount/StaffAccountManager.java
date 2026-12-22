@@ -75,6 +75,10 @@ public class StaffAccountManager implements StaffModeQuery {
         return separateEconomy;
     }
 
+    public void setSeparateInventory(boolean separate) {
+        this.separateInventory = separate;
+    }
+
     public boolean separateRanks() {
         return separateRanks;
     }

@@ -34,6 +34,10 @@ public final class PlayerActionsGui {
         return suite(gui) != null && gui.core().moduleEnabled("staff-suite");
     }
 
+    private static boolean suiteHasFreeze(StaffSuiteModule suite) {
+        return suite != null && suite.freeze() != null;
+    }
+
     private static void notify(GuiEngine gui, Player viewer, String text) {
         viewer.sendMessage(Component.text(text, NamedTextColor.GREEN));
     }
@@ -51,29 +55,39 @@ public final class PlayerActionsGui {
                 "Health: " + (int) target.getHealth() + "/" + (int) target.getMaxHealth(),
                 "Ping: " + target.getPing() + "ms"));
 
+        // Movement & View section (always shows)
         items.put(19, gui.primaryItem(THEME, Material.ENDER_PEARL, "Movement & View",
                 "Teleport, bring, spectate,",
                 "view inventory, ender chest,",
                 "lookup, death compass"));
         actions.put(19, p -> openMovement(gui, p, target));
 
+        // Player State section (always shows core features)
         items.put(21, gui.primaryItem(THEME, Material.GOLDEN_APPLE, "Player State",
                 "Heal, feed, flight, gamemode,",
                 "clear inventory, message,",
                 "cure effects"));
         actions.put(21, p -> openState(gui, p, target));
 
-        items.put(23, gui.warningItem(THEME, Material.BARRIER, "Moderation",
-                "Freeze, mute, kick,",
-                "give rulebook"));
-        actions.put(23, p -> openModeration(gui, p, target));
+        // Moderation section (shows staff suite features if available, otherwise placeholder)
+        if (suiteHasFreeze(suite)) {
+            items.put(23, gui.warningItem(THEME, Material.BARRIER, "Moderation",
+                    "Freeze, mute, kick,",
+                    "give rulebook"));
+            actions.put(23, p -> openModeration(gui, p, target));
+        } else {
+            items.put(23, gui.item(THEME, Material.STAINED_GLASS_PANE,
+                    NamedTextColor.GRAY, "Moderation",
+                    "§cStaff Suite features disabled§7"));
+        }
 
+        // Troll section (always shows some troll options)
         items.put(25, gui.warningItem(THEME, Material.TNT, "Troll",
                 "Starve, blind, nausea, launch,",
                 "random TP, lightning, web trap"));
         actions.put(25, p -> openTroll(gui, p, target));
 
-        // Navigation bar (theme-aware)
+        // Navigation bar
         gui.navBar(items, actions, THEME, SIZE,
                 p -> PlayersGui.open(gui, p, 0),
                 p -> open(gui, p, target));
@@ -91,10 +105,12 @@ public final class PlayerActionsGui {
         items.put(GuiLayout.SUBMENU_HEADER, gui.primaryItem(THEME, Material.ENDER_PEARL, "Movement & View",
                 "Actions for " + target.getName()));
 
+        // Teleport To
         items.put(19, gui.primaryItem(THEME, Material.CHORUS_FRUIT, "Teleport To",
                 "Teleport yourself to " + target.getName()));
         actions.put(19, p -> p.teleport(target.getLocation()));
 
+        // Bring
         items.put(20, gui.primaryItem(THEME, Material.LEAD, "Bring",
                 "Pull " + target.getName() + " to you"));
         actions.put(20, p -> {
@@ -102,18 +118,22 @@ public final class PlayerActionsGui {
             notify(gui, p, "Brought " + target.getName() + " to you.");
         });
 
+        // Spectate
         items.put(21, gui.primaryItem(THEME, Material.SPYGLASS, "Spectate",
                 "Spectate " + target.getName() + " in spectator mode"));
         actions.put(21, p -> gui.plugin().spectate().start(p, target));
 
+        // View Inventory - always shows
         items.put(22, gui.primaryItem(THEME, Material.CHEST, "View Inventory",
                 "Open their live inventory (changes apply)"));
         actions.put(22, p -> p.openInventory(target.getInventory()));
 
+        // View Ender Chest - always shows
         items.put(23, gui.primaryItem(THEME, Material.ENDER_CHEST, "View Ender Chest",
                 "Open their ender chest contents"));
         actions.put(23, p -> p.openInventory(target.getEnderChest()));
 
+        // Lookup - always shows
         items.put(24, gui.primaryItem(THEME, Material.PLAYER_HEAD, "Lookup",
                 "IP history, geo, and linked alts"));
         actions.put(24, p -> {
@@ -123,6 +143,7 @@ public final class PlayerActionsGui {
             }
         });
 
+        // Death Compass - always shows
         items.put(25, gui.primaryItem(THEME, Material.COMPASS, "Death Compass",
                 "Point a compass at their grave (if any)"));
         actions.put(25, p -> {
@@ -130,7 +151,7 @@ public final class PlayerActionsGui {
             gui.core().commands().dispatch(p, new String[]{"graves", "tp", target.getName()});
         });
 
-        // Navigation bar (theme-aware)
+        // Navigation bar
         gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openMovement(gui, p, target));
@@ -148,6 +169,7 @@ public final class PlayerActionsGui {
         items.put(GuiLayout.SUBMENU_HEADER, gui.primaryItem(THEME, Material.GOLDEN_APPLE, "Player State",
                 "Actions for " + target.getName()));
 
+        // Heal - always shows
         items.put(19, gui.successItem(THEME, Material.GOLDEN_APPLE, "Heal",
                 "Full health, food, air, and put out fire"));
         actions.put(19, p -> {
@@ -160,6 +182,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Healed " + target.getName() + ".");
         });
 
+        // Feed - always shows
         items.put(20, gui.successItem(THEME, Material.COOKED_BEEF, "Feed",
                 "Restore hunger to full"));
         actions.put(20, p -> {
@@ -168,6 +191,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Fed " + target.getName() + ".");
         });
 
+        // Flight toggle - always shows
         items.put(21, gui.primaryItem(THEME, Material.FEATHER,
                 target.getAllowFlight() ? "Disable Flight" : "Enable Flight",
                 target.getAllowFlight() ? "Turn off flight for them" : "Let them fly"));
@@ -179,10 +203,12 @@ public final class PlayerActionsGui {
             openState(gui, p, target);
         });
 
+        // Gamemode - always shows
         items.put(22, gui.primaryItem(THEME, Material.IRON_SWORD, "Gamemode",
                 "Change " + target.getName() + "'s gamemode"));
         actions.put(22, p -> GamemodeGui.open(gui, p, target));
 
+        // Clear Inventory - always shows (clears both inv and ender chest)
         items.put(23, gui.dangerItem(THEME, Material.HOPPER, "Clear Inventory",
                 "Empties their inventory AND ender chest",
                 "This cannot be undone"));
@@ -197,6 +223,7 @@ public final class PlayerActionsGui {
                 },
                 () -> openState(gui, p, target)));
 
+        // Message - always shows
         items.put(24, gui.primaryItem(THEME, Material.WRITABLE_BOOK, "Message",
                 "Type a message and send it to " + target.getName()));
         actions.put(24, p -> gui.openInput(p, "Message " + target.getName(), "your message",
@@ -204,6 +231,7 @@ public final class PlayerActionsGui {
                         .append(MiniMessage.miniMessage().deserialize(
                                 com.shanbase.adminutilz.core.Markdown.toMiniMessage(text))))));
 
+        // Cure Effects - always shows
         items.put(25, gui.successItem(THEME, Material.MILK_BUCKET, "Cure Effects",
                 "Remove all potion effects"));
         actions.put(25, p -> {
@@ -211,7 +239,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Cured " + target.getName() + ".");
         });
 
-        // Navigation bar (theme-aware)
+        // Navigation bar
         gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openState(gui, p, target));
@@ -232,7 +260,8 @@ public final class PlayerActionsGui {
         UtilitiesModule util = utilities(gui);
         StaffSuiteModule suite = suiteEnabled(gui) ? suite(gui) : null;
 
-        if (suite != null && suite.freeze() != null) {
+        // Freeze/Unfreeze - shows if staff-suite freeze feature enabled
+        if (suiteHasFreeze(suite)) {
             boolean frozen = suite.freeze().isFrozen(target.getUniqueId());
             items.put(20, gui.item(THEME, frozen ? Material.LAVA_BUCKET : Material.ICE,
                     frozen ? NamedTextColor.GREEN : NamedTextColor.RED,
@@ -246,13 +275,20 @@ public final class PlayerActionsGui {
                 }
                 openModeration(gui, p, target);
             });
+        } else {
+            // Placeholder when freeze not available
+            items.put(20, gui.item(THEME, Material.STAINED_GLASS_PANE,
+                    NamedTextColor.GRAY, "Freeze " + target.getName(),
+                    "§cFreeze feature disabled§7"));
         }
 
+        // Chat Mute - shows if utilities chat monitor enabled
         ChatMonitor monitor = util != null ? util.chatMonitor() : null;
         if (monitor != null) {
             boolean muted = monitor.isMuted(target.getName());
             items.put(22, gui.item(THEME, muted ? Material.LIME_DYE : Material.GRAY_DYE,
-                    muted ? NamedTextColor.GREEN : NamedTextColor.YELLOW, "Chat Mute",
+                    muted ? NamedTextColor.GREEN : NamedTextColor.YELLOW,
+                    "Chat Mute",
                     muted ? "Unmute " + target.getName() + "'s chat" : "Mute " + target.getName() + "'s chat for 10 minutes"));
             actions.put(22, p -> {
                 if (muted) {
@@ -264,8 +300,13 @@ public final class PlayerActionsGui {
                 }
                 openModeration(gui, p, target);
             });
+        } else {
+            items.put(22, gui.item(THEME, Material.STAINED_GLASS_PANE,
+                    NamedTextColor.GRAY, "Chat Mute",
+                    "§cChat monitor disabled§7"));
         }
 
+        // Kick - always shows
         items.put(24, gui.dangerItem(THEME, Material.BARRIER, "Kick",
                 "Kick " + target.getName() + " from the server",
                 "They will see: Kicked by " + viewer.getName()));
@@ -280,13 +321,18 @@ public final class PlayerActionsGui {
                 },
                 () -> openModeration(gui, p, target)));
 
+        // Give Rulebook - shows if utilities rulebook enabled
         if (util != null && util.ruleBook() != null) {
             items.put(26, gui.primaryItem(THEME, Material.ENCHANTED_BOOK, "Give Rulebook",
                     "Give " + target.getName() + " the server rule book"));
             actions.put(26, p -> util.ruleBook().giveBook(target));
+        } else {
+            items.put(26, gui.item(THEME, Material.STAINED_GLASS_PANE,
+                    NamedTextColor.GRAY, "Give Rulebook",
+                    "§cRule book unavailable§7"));
         }
 
-        // Navigation bar (theme-aware)
+        // Navigation bar
         gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openModeration(gui, p, target));
@@ -304,6 +350,7 @@ public final class PlayerActionsGui {
         items.put(GuiLayout.SUBMENU_HEADER, gui.warningItem(THEME, Material.TNT, "Troll",
                 "Actions for " + target.getName()));
 
+        // Starve
         items.put(19, gui.warningItem(THEME, Material.BONE, "Starve",
                 "Drain all hunger — they will take damage"));
         actions.put(19, p -> {
@@ -313,6 +360,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Starved " + target.getName() + ".");
         });
 
+        // Blind
         items.put(20, gui.warningItem(THEME, Material.INK_SAC, "Blind",
                 "Apply blindness for 30 seconds"));
         actions.put(20, p -> {
@@ -320,6 +368,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Blinded " + target.getName() + ".");
         });
 
+        // Nausea
         items.put(21, gui.warningItem(THEME, Material.SPIDER_EYE, "Nausea",
                 "Apply confusion for 30 seconds"));
         actions.put(21, p -> {
@@ -327,6 +376,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Nausified " + target.getName() + ".");
         });
 
+        // Launch
         items.put(22, gui.warningItem(THEME, Material.FIREWORK_ROCKET, "Launch",
                 "Yeet them into the air"));
         actions.put(22, p -> {
@@ -336,6 +386,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Launched " + target.getName() + ".");
         });
 
+        // Random Teleport
         items.put(23, gui.warningItem(THEME, Material.ENDER_PEARL, "Random Teleport",
                 "Teleport them to a random spot nearby"));
         actions.put(23, p -> {
@@ -347,6 +398,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Randomly teleported " + target.getName() + ".");
         });
 
+        // Lightning
         items.put(24, gui.warningItem(THEME, Material.LIGHTNING_ROD, "Lightning",
                 "Strike lightning visually at their feet"));
         actions.put(24, p -> {
@@ -354,6 +406,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Struck lightning at " + target.getName() + ".");
         });
 
+        // Web Trap
         items.put(25, gui.warningItem(THEME, Material.COBWEB, "Web Trap",
                 "Place a cobweb at their feet"));
         actions.put(25, p -> {
@@ -362,7 +415,7 @@ public final class PlayerActionsGui {
             notify(gui, p, "Web-trapped " + target.getName() + ".");
         });
 
-        // Navigation bar (theme-aware)
+        // Navigation bar
         gui.navBar(items, actions, THEME, SIZE,
                 p -> open(gui, p, target),
                 p -> openTroll(gui, p, target));

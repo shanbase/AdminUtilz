@@ -46,7 +46,7 @@ modules:
   staff-account:
     enabled: true
   staff-suite:
-    enabled: false
+      enabled: true
   security:
     enabled: true
   panic:
